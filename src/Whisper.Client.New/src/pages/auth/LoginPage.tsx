@@ -1,4 +1,4 @@
-import { Login } from '../features/auth/Login';
+import { Login } from './components/Login';
 import { Link } from 'react-router-dom'; 
 
 const LoginPage = () => {

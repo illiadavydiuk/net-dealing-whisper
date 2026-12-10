@@ -1,4 +1,4 @@
-import { SignUp } from '../features/auth/SingUp';
+import { SignUp } from './components/SingUp';
 import { Link } from 'react-router-dom';
 
 const SignUpPage = () => {

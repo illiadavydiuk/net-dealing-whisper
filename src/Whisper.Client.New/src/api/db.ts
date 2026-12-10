@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie';
-import type { AuthEntity } from '../types/db';
+import type { AuthEntity } from '../shared/types/db';
 
 
 export class WhisperDatabase extends Dexie {

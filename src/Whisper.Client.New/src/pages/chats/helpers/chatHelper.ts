@@ -12,8 +12,8 @@ export const getChatOtherUser = (chat: any, currentUserId: string | null) => {
   return chat.participants.find((p: any) => p.id !== currentUserId)
 }
 
-import agent from '../api/agent'
-import { EncryptionService } from '../services/encryptionService'
+import agent from '../../../shared/api/agent'
+import { EncryptionService } from '../../../shared/utils/encryptionService'
 
 export const ChatService = {
   async createNewChat(

@@ -1,11 +1,11 @@
 import axios from "axios";
 import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { getAuthTokenFromDB, clearAuthData } from "./db";
-import type { UpdateUserDto, UserDto } from "../types/user";
-import type { EmojiDto } from "../types/emoji";
-import type { BinlistResponseDto } from "../types/binlist";
-import type { GifResponseDto } from "../types/gif";
-import type { ChatDto } from "../types/chat";
+import type { UpdateUserDto, UserDto } from "../shared/types/user";
+import type { EmojiDto } from "../pages/chats/types/emoji";
+import type { BinlistResponseDto } from "../pages/chats/types/binlist";
+import type { GifResponseDto } from "../pages/chats/types/gif";
+import type { ChatDto } from "../pages/chats/types/chat";
 
 const agent = axios.create({
     baseURL: import.meta.env.VITE_API_URL,

@@ -1,13 +1,13 @@
 import React, { useEffect, useEffectEvent, useState } from "react";
-import agent from "../../../api/agent";
-import { wipeLocalData, clearAuthData } from "../../../api/db";
-import ChatSocketService from "../../../services/ChatSocketService";
-import { ChangePasswordModal } from "../../auth/ChangePasswordModal";
-import { Avatar, AvatarFallback } from "../../../components/ui/avatar";
-import { ScrollArea } from "../../../components/ui/scroll-area";
-import { Button } from "../../../components/ui/button";
-import { Input } from "../../../components/ui/input";
-import { EncryptionService } from "../../../services/encryptionService";
+import agent from "../../../shared/api/agent";
+import { wipeLocalData, clearAuthData } from "../../../shared/api/db";
+import ChatSocketService from "../services/ChatSocketService";
+import { ChangePasswordModal } from "../../auth/components/ChangePasswordModal";
+import { Avatar, AvatarFallback } from "../../../shared/components/avatar";
+import { ScrollArea } from "../../../shared/components/scroll-area";
+import { Button } from "../../../shared/components/button";
+import { Input } from "../../../shared/components/input";
+import { EncryptionService } from "../../../shared/utils/encryptionService";
 import { 
   Search, Settings, LogOut, User, UserPlus, 
   Loader2, MessageSquarePlus, ShieldAlert, 
@@ -21,11 +21,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "../../../components/ui/dropdown-menu";
-import logo from "@/components/ui/WhisperLogo.ico";
-import { UserProfile } from "../../users/components/UserProfileModal";
-import type { UserDto } from "../../../types/user";
-import type { ChatDto } from "../../../types/chat";
+} from "../../../shared/components/dropdown-menu";
+import logo from "/WhisperLogo.ico";
+import { UserProfile } from "../../../shared/components/UserProfileModal";
+import type { UserDto } from "../../../shared/types/user";
+import type { ChatDto } from "../types/chat";
 import {RemoteAvatar} from "./RemoteAvatar";
 
 interface SidebarProps {

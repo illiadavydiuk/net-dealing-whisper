@@ -1,4 +1,4 @@
-import type { AuthResponse, RegisterData, LoginData } from '../types/auth';
+import type { AuthResponse, RegisterData, LoginData } from '../pages/auth/types/auth';
 
 export const authApi = {
   register: async (data: RegisterData): Promise<AuthResponse> => {

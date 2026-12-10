@@ -1,9 +1,9 @@
 import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
-import agent from "../../../api/agent";
-import type { BinlistResponseDto } from "../../../types/binlist";
+import agent from "../../../shared/api/agent";
+import type { BinlistResponseDto } from "../types/binlist";
 import { Loader2, CreditCard, Copy, X, Check, AlertCircle } from "lucide-react";
-import { Button } from "../../../components/ui/button";
+import { Button } from "../../../shared/components/button";
 
 interface CardPreviewProps {
     cardNumber: string;

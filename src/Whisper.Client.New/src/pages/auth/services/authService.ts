@@ -1,7 +1,7 @@
-import agent from "../api/agent";
-import { db } from "../api/db";
-import { CryptoService } from "./cryptoService";
-import { getDeviceInfo } from "../utils/deviceUtils"; 
+import agent from "../../../shared/api/agent";
+import { db } from "../../../shared/api/db";
+import { CryptoService } from "../../../shared/utils/cryptoService";
+import { getDeviceInfo } from "../../../shared/utils/deviceUtils";
 import type { RegisterData } from "../types/auth";
 
 export const AuthService = {

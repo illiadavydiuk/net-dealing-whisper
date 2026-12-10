@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
-import type { GifDto, GifResponseDto } from "../../../types/gif"
-import agent from "../../../api/agent";
-import { Button } from "../../../components/ui/button";
-import { Input } from "../../../components/ui/input";
+import type { GifDto, GifResponseDto } from "../types/gif"
+import agent from "../../../shared/api/agent";
+import { Button } from "../../../shared/components/button";
+import { Input } from "../../../shared/components/input";
 import { ScrollArea } from "radix-ui";
 
 

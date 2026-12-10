@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AuthInput } from '../../components/ui/AuthInput';
-import agent from '../../api/agent'; 
-import { db } from '../../api/db';
+import { AuthInput } from './AuthInput';
+import agent from '../../../shared/api/agent';
+import { db } from '../../../shared/api/db';
 import { Loader2, ArrowLeft, ShieldCheck, Mail, Lock } from 'lucide-react';
 
 type AuthMode = 'login' | 'forgot' | 'reset';

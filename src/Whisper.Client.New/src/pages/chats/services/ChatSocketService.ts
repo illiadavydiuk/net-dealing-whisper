@@ -1,6 +1,6 @@
 import * as signalR from "@microsoft/signalr";
 import type { MessageCreateDto, MessageDto, MessageUpdateDto, ReactionCreateDto } from "../types/chat";
-import { EncryptionService } from "./encryptionService";
+import { EncryptionService } from "../../../shared/utils/encryptionService";
 
 class ChatSocketService {
     private connection: signalR.HubConnection | null = null;

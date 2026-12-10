@@ -1,7 +1,7 @@
 import React, { useState, forwardRef } from "react";
 import TextareaAutosize from "react-textarea-autosize";
 import { Maximize2, Minimize2 } from "lucide-react";
-import { Button } from "../../../components/ui/button";
+import { Button } from "../../../shared/components/button";
 
 interface MarkdownInputProps {
     value: string;

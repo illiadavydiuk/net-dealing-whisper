@@ -1,16 +1,16 @@
 import { useState, useEffect, useRef } from "react";
 import { SendHorizonal, Info, Paperclip, Smile, SquarePlay, Trash, FileText, Loader2, X, Edit, Reply, Check, CheckCheck, Send} from "lucide-react";
-import { Button } from "../../../components/ui/button";
-import { ScrollArea } from "../../../components/ui/scroll-area";
-import chatSocketService from "../../../services/ChatSocketService";
+import { Button } from "../../../shared/components/button";
+import { ScrollArea } from "../../../shared/components/scroll-area";
+import chatSocketService from "../services/ChatSocketService";
 import { EmojiModal } from "./EmojiModal";
 import { CardPreview } from "./CardPreview";
 import { GifsModal } from "./GifsModal";
-import { DeliveryStatus, type ChatDto, type MessageDto } from "../../../types/chat";
-import type { UserDto } from "../../../types/user";
-import { ConfirmModal } from "../../../components/ui/ConfirmModal";
-import agent from "../../../api/agent";
-import { SecureAttachment } from "../components/SecureAttachments";
+import { DeliveryStatus, type ChatDto, type MessageDto } from "../types/chat";
+import type { UserDto } from "../../../shared/types/user";
+import { ConfirmModal } from "../../../shared/components/ConfirmModal";
+import agent from "../../../shared/api/agent";
+import { SecureAttachment } from "./SecureAttachments";
 import { RemoteAvatar } from "./RemoteAvatar";
 
 import { MarkdownRenderer } from "./MarkdownRenderer";

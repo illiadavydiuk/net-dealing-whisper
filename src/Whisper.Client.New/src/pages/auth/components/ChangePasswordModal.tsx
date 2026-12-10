@@ -1,7 +1,7 @@
 import { useState } from "react";
-import agent from "../../api/agent";
-import { Button } from "../../components/ui/button";
-import { Input } from "../../components/ui/input";
+import agent from "../../../shared/api/agent";
+import { Button } from "../../../shared/components/button";
+import { Input } from "../../../shared/components/input";
 import { Loader2, ShieldCheck } from "lucide-react";
 
 export const ChangePasswordModal = ({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) => {

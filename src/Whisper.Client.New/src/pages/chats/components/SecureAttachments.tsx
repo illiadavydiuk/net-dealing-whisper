@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { FileText, Download, Loader2 } from "lucide-react";
-import agent from "../../../api/agent";
+import agent from "../../../shared/api/agent";
 
 interface SecureAttachmentProps {
     file: any;

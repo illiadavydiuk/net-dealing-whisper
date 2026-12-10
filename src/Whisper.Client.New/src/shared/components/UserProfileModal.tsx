@@ -1,9 +1,9 @@
 import { useEffect, useState, useRef } from 'react'
-import agent from '../../../api/agent'
-import { Avatar, AvatarFallback } from '../../../components/ui/avatar'
-import type { UpdateUserDto, UserDto } from '../../../types/user'
-import { Input } from '../../../components/ui/input'
-import { Button } from '../../../components/ui/button'
+import agent from '../api/agent'
+import { Avatar, AvatarFallback } from './avatar'
+import type { UpdateUserDto, UserDto } from '../types/user'
+import { Input } from './input'
+import { Button } from './button'
 import { Loader2, Camera } from 'lucide-react'
 
 export const UserProfile = ({

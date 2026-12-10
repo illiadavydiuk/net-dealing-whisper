@@ -1,8 +1,8 @@
-import { Avatar, AvatarFallback, AvatarImage } from "../../../components/ui/avatar";
-import { Button } from "../../../components/ui/button";
-import { ScrollArea } from "../../../components/ui/scroll-area";
+import { Avatar, AvatarFallback, AvatarImage } from "../../../shared/components/avatar";
+import { Button } from "../../../shared/components/button";
+import { ScrollArea } from "../../../shared/components/scroll-area";
 import { X, Clock, Info } from "lucide-react";
-import type { UserDto } from "../../../types/user";
+import type { UserDto } from "../../../shared/types/user";
 import { RemoteAvatar } from "./RemoteAvatar";
 
 interface UserInfoProps {

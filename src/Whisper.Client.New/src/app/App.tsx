@@ -1,3 +1,8 @@
+import { RouterProvider } from 'react-router-dom';
+import { router } from '../router/router';
+
 export default function App() {
-  return 'Hello Vite + React in whisper-1'
+  return (
+    <RouterProvider router={router} />
+  )
 }

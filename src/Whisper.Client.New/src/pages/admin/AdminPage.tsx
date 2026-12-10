@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
-import agentService from "../api/agent"; 
-import { AdminDashboard } from "../features/admin/AdminDashboard";
+import agentService from "../../shared/api/agent";
+import { AdminDashboard } from "./components/AdminDashboard";
 import { Loader2 } from "lucide-react";
 
 const AdminPage = () => {

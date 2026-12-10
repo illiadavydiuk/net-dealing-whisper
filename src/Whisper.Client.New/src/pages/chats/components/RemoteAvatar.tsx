@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { Avatar, AvatarFallback } from "../../../components/ui/avatar";
-import agent from "../../../api/agent";
+import { Avatar, AvatarFallback } from "../../../shared/components/avatar";
+import agent from "../../../shared/api/agent";
 
 const avatarCache = new Map<string, string>();
 

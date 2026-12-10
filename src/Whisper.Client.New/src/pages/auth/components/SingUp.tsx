@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AuthInput } from '../../components/ui/AuthInput';
-import { AuthService } from '../../services/authService';
+import { AuthInput } from './AuthInput';
+import { AuthService } from '../services/authService';
 import { Loader2 } from 'lucide-react';
 
 export const SignUp = () => {

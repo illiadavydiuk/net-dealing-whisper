@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import agent from "../../../api/agent";
-import { Button } from "../../../components/ui/button";
-import type { EmojiDto } from "../../../types/emoji";
+import agent from "../../../shared/api/agent";
+import { Button } from "../../../shared/components/button";
+import type { EmojiDto } from "../types/emoji";
 import { ScrollArea } from "radix-ui";
-import { Input } from "../../../components/ui/input";
+import { Input } from "../../../shared/components/input";
 
 
 export const EmojiModal = ({isOpen, onSelect}: {isOpen: boolean, onSelect: (emoji: string) => void}) => {
