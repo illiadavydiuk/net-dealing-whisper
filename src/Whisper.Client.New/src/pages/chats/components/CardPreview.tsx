@@ -45,7 +45,11 @@ export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (cardRef.current && !cardRef.current.contains(event.target as Node)) {
+      if (
+        cardRef.current &&
+        event.target instanceof Node &&
+        !cardRef.current.contains(event.target)
+      ) {
         setIsOpen(false)
       }
     }

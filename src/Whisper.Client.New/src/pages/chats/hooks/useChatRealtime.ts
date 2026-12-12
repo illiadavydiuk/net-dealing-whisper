@@ -1,0 +1,323 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { queryKeys } from '../../../shared/api/queryKeys'
+import { getAuthTokenFromDB } from '../../../shared/api/db'
+import { EncryptionService } from '../../../shared/utils/encryptionService'
+import chatSocketService from '../services/ChatSocketService'
+import { DeliveryStatus, type MessageDto } from '../types/chat'
+
+interface UseChatRealtimeOptions {
+  selectedChatId?: string
+  messageHistory?: MessageDto[]
+  refreshChats: () => Promise<void>
+  getChatSharedKey: (chatId: string) => Promise<string | undefined>
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+const getCurrentUserId = (token: string): string => {
+  const encodedPayload = token.split('.')[1]
+  if (!encodedPayload) throw new Error('JWT payload is missing')
+
+  const payload: unknown = JSON.parse(atob(encodedPayload))
+  if (!isRecord(payload) || typeof payload.nameid !== 'string') {
+    throw new Error('JWT payload does not contain a valid user ID')
+  }
+
+  return payload.nameid.toLowerCase()
+}
+
+export const useChatRealtime = ({
+  selectedChatId,
+  messageHistory,
+  refreshChats,
+  getChatSharedKey,
+}: UseChatRealtimeOptions) => {
+  const queryClient = useQueryClient()
+  const [decryptedMessages, setDecryptedMessages] = useState<
+    Record<string, string>
+  >({})
+  const [typingUsers, setTypingUsers] = useState<Set<string>>(new Set())
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+  const currentUserIdRef = useRef<string | null>(null)
+  const selectedChatIdRef = useRef(selectedChatId)
+  const joinedChatIdRef = useRef<string | null>(null)
+  const loadedHistoryChatIdsRef = useRef(new Set<string>())
+
+  useEffect(() => {
+    currentUserIdRef.current = currentUserId
+  }, [currentUserId])
+
+  useEffect(() => {
+    selectedChatIdRef.current = selectedChatId
+    if (!selectedChatId) joinedChatIdRef.current = null
+  }, [selectedChatId])
+
+  const decryptBatch = useCallback(
+    async (messages: MessageDto[], chatId: string) => {
+      const sharedKey = await getChatSharedKey(chatId)
+      if (!sharedKey) {
+        console.warn(
+          `[Crypto] Немає ключа для чату ${chatId}. Дешифрування неможливе.`,
+        )
+        return
+      }
+
+      const results: Record<string, string> = {}
+      for (const message of messages) {
+        if (
+          message.wrappedKey === 'handshake_v1' ||
+          message.ciphertext.startsWith('#InitCode')
+        ) {
+          continue
+        }
+
+        try {
+          results[message.id] = await EncryptionService.decryptMessage(
+            message.ciphertext,
+            message.wrappedKey,
+            sharedKey,
+          )
+        } catch {
+          results[message.id] = 'Помилка дешифрування'
+        }
+      }
+
+      setDecryptedMessages((previous) => ({ ...previous, ...results }))
+    },
+    [getChatSharedKey],
+  )
+
+  useEffect(() => {
+    let isMounted = true
+
+    const connect = async () => {
+      try {
+        const token = await getAuthTokenFromDB()
+        if (!token) return
+
+        try {
+          const userId = getCurrentUserId(token)
+          currentUserIdRef.current = userId
+          setCurrentUserId(userId)
+        } catch (error) {
+          console.error('Помилка парсингу токена', error)
+        }
+
+        await chatSocketService.startConnection(token)
+        if (!isMounted) return
+
+        const selectedChat = selectedChatIdRef.current
+        if (selectedChat && joinedChatIdRef.current !== selectedChat) {
+          await chatSocketService.joinChat(selectedChat)
+          joinedChatIdRef.current = selectedChat
+        }
+
+        chatSocketService.onMessageNew(async (message: MessageDto) => {
+          try {
+            setTypingUsers((previous) => {
+              const next = new Set(previous)
+              next.delete(message.senderId.toLowerCase())
+              return next
+            })
+
+            if (message.ciphertext.startsWith('#InitCode')) {
+              const initialized =
+                await EncryptionService.initializeReceiverSide(
+                  message.chatId,
+                  message.ciphertext,
+                )
+              if (initialized) await refreshChats()
+              return
+            }
+
+            const sharedKey = await getChatSharedKey(message.chatId)
+            if (sharedKey && message.wrappedKey !== 'handshake_v1') {
+              const plaintext = await EncryptionService.decryptMessage(
+                message.ciphertext,
+                message.wrappedKey,
+                sharedKey,
+              )
+              setDecryptedMessages((previous) => ({
+                ...previous,
+                [message.id]: plaintext,
+              }))
+            }
+
+            queryClient.setQueryData<MessageDto[]>(
+              queryKeys.chats.messages(message.chatId),
+              (previous) => {
+                if (
+                  !previous ||
+                  previous.some((item) => item.id === message.id)
+                ) {
+                  return previous
+                }
+                return [...previous, message]
+              },
+            )
+          } catch (error) {
+            console.error('Помилка обробки нового повідомлення:', error)
+          }
+        })
+
+        chatSocketService.onMessageEdited(async (message: MessageDto) => {
+          try {
+            const sharedKey = await getChatSharedKey(message.chatId)
+            if (sharedKey) {
+              const plaintext = await EncryptionService.decryptMessage(
+                message.ciphertext,
+                message.wrappedKey,
+                sharedKey,
+              )
+              setDecryptedMessages((previous) => ({
+                ...previous,
+                [message.id]: plaintext,
+              }))
+            }
+
+            queryClient.setQueryData<MessageDto[]>(
+              queryKeys.chats.messages(message.chatId),
+              (previous) =>
+                previous?.map((item) =>
+                  item.id === message.id ? message : item,
+                ),
+            )
+          } catch (error) {
+            console.error('Помилка обробки зміненого повідомлення:', error)
+          }
+        })
+
+        chatSocketService.onMessageRemoved((message) => {
+          setDecryptedMessages((previous) => {
+            const next = { ...previous }
+            delete next[message.id]
+            return next
+          })
+          queryClient.setQueryData<MessageDto[]>(
+            queryKeys.chats.messages(message.chatId),
+            (previous) => previous?.filter((item) => item.id !== message.id),
+          )
+        })
+
+        chatSocketService.onTypingStarted((userId) => {
+          const normalizedUserId = userId.toLowerCase()
+          if (normalizedUserId !== currentUserIdRef.current) {
+            setTypingUsers((previous) =>
+              new Set(previous).add(normalizedUserId),
+            )
+          }
+        })
+
+        chatSocketService.onTypingStopped((userId) => {
+          setTypingUsers((previous) => {
+            const next = new Set(previous)
+            next.delete(userId.toLowerCase())
+            return next
+          })
+        })
+
+        chatSocketService.onMessageDelivered((messageId) => {
+          const chatId = selectedChatIdRef.current
+          if (!chatId) return
+
+          queryClient.setQueryData<MessageDto[]>(
+            queryKeys.chats.messages(chatId),
+            (previous) =>
+              previous?.map((message) =>
+                message.id === messageId
+                  ? { ...message, deliveryStatus: DeliveryStatus.Delivered }
+                  : message,
+              ),
+          )
+        })
+
+        chatSocketService.onMessageRead((messageId) => {
+          const chatId = selectedChatIdRef.current
+          if (!chatId) return
+
+          queryClient.setQueryData<MessageDto[]>(
+            queryKeys.chats.messages(chatId),
+            (previous) =>
+              previous?.map((message) =>
+                message.id === messageId
+                  ? { ...message, deliveryStatus: DeliveryStatus.Read }
+                  : message,
+              ),
+          )
+        })
+      } catch (error) {
+        console.error('SignalR Error:', error)
+      }
+    }
+
+    void connect()
+
+    return () => {
+      isMounted = false
+      chatSocketService.offAll()
+    }
+  }, [getChatSharedKey, queryClient, refreshChats])
+
+  useEffect(() => {
+    if (!selectedChatId || !messageHistory) return
+
+    const shouldProcessHistory =
+      !loadedHistoryChatIdsRef.current.has(selectedChatId)
+    if (shouldProcessHistory) {
+      loadedHistoryChatIdsRef.current.add(selectedChatId)
+    }
+
+    const loadHistory = async () => {
+      try {
+        if (shouldProcessHistory) {
+          const initMessage = messageHistory.find((message) =>
+            message.ciphertext.startsWith('#InitCode'),
+          )
+          if (initMessage) {
+            const existingKey = await getChatSharedKey(selectedChatId)
+            if (!existingKey) {
+              console.log(
+                '[Crypto] Знайдено InitCode в історії, ключ відсутній. Ініціалізація...',
+              )
+              const initialized =
+                await EncryptionService.initializeReceiverSide(
+                  selectedChatId,
+                  initMessage.ciphertext,
+                )
+              if (initialized) await refreshChats()
+            }
+          }
+
+          await decryptBatch(
+            messageHistory.filter(
+              (message) => !message.ciphertext.startsWith('#InitCode'),
+            ),
+            selectedChatId,
+          )
+        }
+
+        if (
+          joinedChatIdRef.current !== selectedChatId &&
+          chatSocketService.isConnected()
+        ) {
+          await chatSocketService.joinChat(selectedChatId)
+          joinedChatIdRef.current = selectedChatId
+        }
+      } catch (error) {
+        console.error('Помилка завантаження даних чату:', error)
+      }
+    }
+
+    void loadHistory()
+  }, [
+    decryptBatch,
+    getChatSharedKey,
+    messageHistory,
+    refreshChats,
+    selectedChatId,
+  ])
+
+  return { currentUserId, decryptedMessages, typingUsers }
+}

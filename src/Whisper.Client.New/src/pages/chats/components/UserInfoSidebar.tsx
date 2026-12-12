@@ -1,8 +1,3 @@
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '../../../shared/components/avatar'
 import { Button } from '../../../shared/components/button'
 import { ScrollArea } from '../../../shared/components/scroll-area'
 import { X, Clock, Info } from 'lucide-react'

@@ -29,7 +29,8 @@ import {
 import logo from '/WhisperLogo.ico'
 import { UserProfile } from '../../../shared/components/UserProfileModal'
 import type { UserDto } from '../../../shared/types/user'
-import type { ChatDto } from '../types/chat'
+import { parseChatDto, parseChatRecipientList } from '../helpers/chatHelper'
+import type { ChatDto, ChatRecipient } from '../types/chat'
 import { RemoteAvatar } from './RemoteAvatar'
 
 interface SidebarProps {
@@ -54,7 +55,8 @@ export const ChatSidebar = ({
   const [isCreating, setIsCreating] = useState(false)
   const userSearchQuery = useQuery({
     queryKey: queryKeys.users.search(submittedSearch),
-    queryFn: ({ signal }) => agent.Users.search(submittedSearch, signal),
+    queryFn: async ({ signal }) =>
+      parseChatRecipientList(await agent.Users.search(submittedSearch, signal)),
     enabled: submittedSearch.length > 0,
     staleTime: 30_000,
   })
@@ -88,20 +90,19 @@ export const ChatSidebar = ({
       await ChatSocketService.stopConnection()
       localStorage.clear()
       window.location.replace('/auth/login')
-    } catch (err) {
+    } catch {
       window.location.replace('/auth/login')
     }
   }
 
-  const handleCreateChat = async (targetUser: any) => {
+  const handleCreateChat = async (targetUser: ChatRecipient) => {
     setIsCreating(true)
     try {
-      const serverChat = await agent.Chats.create(
-        targetUser.id,
-        targetUser.username,
+      const serverChat = parseChatDto(
+        await agent.Chats.create(targetUser.id, targetUser.username),
       )
-      const serverChatId = serverChat.id.toString()
-      const deviceIds = targetUser.activeDeviceIds || []
+      const serverChatId = serverChat.id
+      const deviceIds = targetUser.activeDeviceIds
 
       for (const deviceId of deviceIds) {
         const { systemContent } = await EncryptionService.initializeChat(
@@ -271,7 +272,6 @@ export const ChatSidebar = ({
                 key={chat.id}
                 onClick={() => {
                   onSelectChat(chat.id)
-                  chat.unreadMessages = 0
                 }}
                 className={`p-3 rounded-2xl flex items-center gap-3 cursor-pointer transition-all border relative overflow-hidden group ${
                   isActive
