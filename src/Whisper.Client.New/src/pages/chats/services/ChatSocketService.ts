@@ -16,7 +16,7 @@ class ChatSocketService {
     const baseUrl = import.meta.env.VITE_API_URL
 
     this.connection = new signalR.HubConnectionBuilder()
-      .withUrl(`${baseUrl}/ws/v1/chat`, {
+      .withUrl(`${baseUrl}ws/v1/chat`, {
         accessTokenFactory: () => token,
       })
       .withAutomaticReconnect()
