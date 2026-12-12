@@ -1,54 +1,55 @@
-import { Avatar, AvatarFallback, AvatarImage } from "../../../shared/components/avatar";
-import { Button } from "../../../shared/components/button";
-import { ScrollArea } from "../../../shared/components/scroll-area";
-import { X, Clock, Info } from "lucide-react";
-import type { UserDto } from "../../../shared/types/user";
-import { RemoteAvatar } from "./RemoteAvatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from '../../../shared/components/avatar'
+import { Button } from '../../../shared/components/button'
+import { ScrollArea } from '../../../shared/components/scroll-area'
+import { X, Clock, Info } from 'lucide-react'
+import type { UserDto } from '../../../shared/types/user'
+import { RemoteAvatar } from './RemoteAvatar'
 
 interface UserInfoProps {
-  user: UserDto;
-  onClose: () => void;
+  user: UserDto
+  onClose: () => void
 }
 
 export const UserInfoSidebar = ({ user, onClose }: UserInfoProps) => {
-  if (!user) return null;
+  if (!user) return null
 
   const getInitial = () => {
-    const name = user.displayName || user.username || "?";
-    return name[0].toUpperCase();
-  };
+    const name = user.displayName || user.username || '?'
+    return name[0].toUpperCase()
+  }
 
   const formatLastSeen = (date?: string | Date) => {
-    if (!date) return "невідомо";
+    if (!date) return 'невідомо'
     try {
-      const d = new Date(date);
-      if (isNaN(d.getTime())) return "нещодавно";
-      
+      const d = new Date(date)
+      if (isNaN(d.getTime())) return 'нещодавно'
+
       return d.toLocaleString('uk-UA', {
         day: 'numeric',
         month: 'long',
         hour: '2-digit',
-        minute: '2-digit'
-      });
+        minute: '2-digit',
+      })
     } catch {
-      return "нещодавно";
+      return 'нещодавно'
     }
-  };
-
-  
+  }
 
   return (
     <div className="w-80 h-full border-l border-gray-200 bg-white flex flex-col animate-in slide-in-from-right duration-300 shadow-2xl z-50">
-      
       {/* Header */}
       <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-white">
         <span className="text-gray-400 font-black uppercase text-[10px] tracking-[0.2em] px-2">
           Інформація
         </span>
-        <Button 
-          variant="ghost" 
-          size="icon" 
-          onClick={onClose} 
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onClose}
           className="hover:bg-gray-100 text-gray-400 rounded-xl transition-colors"
         >
           <X className="w-5 h-5" />
@@ -59,17 +60,17 @@ export const UserInfoSidebar = ({ user, onClose }: UserInfoProps) => {
         {/* Main Profile Info */}
         <div className="p-8 flex flex-col items-center text-center border-b border-gray-50">
           <div className="relative mb-6">
-            <RemoteAvatar 
-              link={user.pfpLink || undefined} 
-              initial={getInitial()} 
-              className="w-32 h-32 border-4 border-white shadow-xl shadow-blue-100/50" 
+            <RemoteAvatar
+              link={user.pfpLink || undefined}
+              initial={getInitial()}
+              className="w-32 h-32 border-4 border-white shadow-xl shadow-blue-100/50"
             />
             {/* Статус-крапка */}
             {/* <div className="absolute bottom-2 right-2 w-6 h-6 bg-emerald-500 border-4 border-white rounded-full shadow-sm" /> */}
           </div>
 
           <h2 className="text-2xl font-black text-[#111] tracking-tight leading-tight">
-            {user.displayName || user.username || "Користувач"}
+            {user.displayName || user.username || 'Користувач'}
           </h2>
           {/* Акцентний колір для юзернейму */}
           <p className="text-sm font-bold text-[#3E93E6] mt-1 tracking-wide">
@@ -79,31 +80,36 @@ export const UserInfoSidebar = ({ user, onClose }: UserInfoProps) => {
 
         {/* Details Section */}
         <div className="p-6 space-y-8">
-
           {/* Activity */}
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-gray-400">
-                <Clock className="w-4 h-4 text-[#40C3CC]" />
-                <span className="text-[10px] font-black uppercase tracking-widest">Активність</span>
+              <Clock className="w-4 h-4 text-[#40C3CC]" />
+              <span className="text-[10px] font-black uppercase tracking-widest">
+                Активність
+              </span>
             </div>
             <p className="text-sm text-gray-600 font-medium pl-6">
-                Шепоче з <span className="text-[#3E93E6] font-bold">{formatLastSeen(user.lastSeen)}</span>
+              Шепоче з{' '}
+              <span className="text-[#3E93E6] font-bold">
+                {formatLastSeen(user.lastSeen)}
+              </span>
             </p>
           </div>
 
           {/* Bio */}
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-gray-400">
-                <Info className="w-4 h-4 text-[#40C3CC]" />
-                <span className="text-[10px] font-black uppercase tracking-widest">Про себе</span>
+              <Info className="w-4 h-4 text-[#40C3CC]" />
+              <span className="text-[10px] font-black uppercase tracking-widest">
+                Про себе
+              </span>
             </div>
             <div className="bg-gray-50 border border-gray-100 rounded-2xl p-5 shadow-sm shadow-gray-100/50">
-                <p className="text-sm text-[#222] leading-relaxed italic">
-                  {user.bio || "Опис профілю порожній."}
-                </p>
+              <p className="text-sm text-[#222] leading-relaxed italic">
+                {user.bio || 'Опис профілю порожній.'}
+              </p>
             </div>
           </div>
-
         </div>
       </ScrollArea>
 
@@ -114,5 +120,5 @@ export const UserInfoSidebar = ({ user, onClose }: UserInfoProps) => {
         </p>
       </div>
     </div>
-  );
-};
+  )
+}

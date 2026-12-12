@@ -1,10 +1,10 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
-import AuthLayout from '../pages/auth/AuthLayout';
-import LoginPage from '../pages/auth/LoginPage';
-import SignUpPage from '../pages/auth/SingUpPage';
-import ChatsPage from '../pages/chats/ChatsPage';
-import ProtectedRoute from './ProtectedRoute';
-import AdminPage from '../pages/admin/AdminPage';
+import { createBrowserRouter, Navigate } from 'react-router-dom'
+import AuthLayout from '../pages/auth/AuthLayout'
+import LoginPage from '../pages/auth/LoginPage'
+import SignUpPage from '../pages/auth/SingUpPage'
+import ChatsPage from '../pages/chats/ChatsPage'
+import ProtectedRoute from './ProtectedRoute'
+import AdminPage from '../pages/admin/AdminPage'
 
 export const router = createBrowserRouter([
   {
@@ -20,8 +20,8 @@ export const router = createBrowserRouter([
     ],
   },
   {
-        path: '/admin',
-        element: <AdminPage />,
+    path: '/admin',
+    element: <AdminPage />,
   },
   {
     element: <ProtectedRoute />,
@@ -36,4 +36,4 @@ export const router = createBrowserRouter([
     path: '*',
     element: <Navigate to="/auth/login" replace />,
   },
-]);
+])
