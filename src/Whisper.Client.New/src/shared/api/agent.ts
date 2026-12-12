@@ -5,8 +5,16 @@ import type { UpdateUserDto, UserDto } from '../types/user'
 import type { EmojiDto } from '../../pages/chats/types/emoji'
 import type { BinlistResponseDto } from '../../pages/chats/types/binlist'
 import type { GifResponseDto } from '../../pages/chats/types/gif'
-import type { ChatDto, MessageDto } from '../../pages/chats/types/chat'
-import type { AdminDashboardData } from '../../pages/admin/types/admin.ts'
+import type {ChatDto, MessageDto} from '../../pages/chats/types/chat'
+import type {
+  AuthMessageResponse,
+  AuthResponse,
+  ChangePasswordData,
+  LoginData,
+  RegisterData,
+  ResetPasswordData,
+} from '../../pages/auth/types/auth'
+import type {AdminDashboardData} from "../../pages/admin/types/admin.ts";
 
 const agent = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -64,17 +72,23 @@ const requests = {
 }
 
 const Auth = {
-  login: (body: any) => requests.post<any>('/api/v1/Auth/login', body),
-  register: (body: any) => requests.post<any>('/api/v1/Auth/register', body),
+  login: (body: LoginData) =>
+    requests.post<AuthResponse>('/api/v1/Auth/login', body),
+  register: (body: RegisterData) =>
+    requests.post<AuthResponse>('/api/v1/Auth/register', body),
   logout: () => requests.post('/api/v1/Auth/logout', {}),
   refresh: (token: string) =>
-    requests.post<any>('/api/v1/Auth/refresh', { refreshToken: token }),
-  changePassword: (body: any) =>
-    requests.post('/api/v1/Auth/change-password', body),
+    requests.post<AuthResponse>('/api/v1/Auth/refresh', {
+      refreshToken: token,
+    }),
+  changePassword: (body: ChangePasswordData) =>
+    requests.post<void>('/api/v1/Auth/change-password', body),
   forgotPassword: (email: string) =>
-    requests.post('/api/v1/Auth/forgot-password', { email }),
-  resetPassword: (body: { email: string; code: string; newPassword: string }) =>
-    requests.post('/api/v1/Auth/reset-password', body),
+    requests.post<AuthMessageResponse>('/api/v1/Auth/forgot-password', {
+      email,
+    }),
+  resetPassword: (body: ResetPasswordData) =>
+    requests.post<AuthMessageResponse>('/api/v1/Auth/reset-password', body),
 }
 
 const Chats = {

@@ -19,11 +19,11 @@ export default defineConfig(({ mode }) => {
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, './src'),
+        '@': path.resolve(import.meta.dirname, './src'),
       },
     },
     server: {
-      host: 'localhost',
+      host: '100.101.70.10',
       port: 5173,
       allowedHosts: ['.whisper-secure.space', 'whisper-secure.space'],
 

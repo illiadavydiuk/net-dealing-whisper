@@ -14,11 +14,26 @@ export interface LoginData {
 export interface RegisterData {
   username: string
   email: string
-  password?: string
+  password: string
   deviceName?: string
   deviceType?: string
   publicIdentityKey: string
   signedPreKey: string
   signedPreKeySignature: string
   oneTimePreKeys: string[]
+}
+
+export interface ResetPasswordData {
+  email: string
+  code: string
+  newPassword: string
+}
+
+export interface ChangePasswordData {
+  currentPassword: string
+  newPassword: string
+}
+
+export interface AuthMessageResponse {
+  message: string
 }
