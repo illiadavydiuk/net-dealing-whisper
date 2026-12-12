@@ -1,95 +1,39 @@
-import type { AdminDashboardData, AdminErrorType } from '../types/admin.ts'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import agentService from '../../../shared/api/agent.ts'
-import { isDashboardEqual } from '../helpers/adminHelpers.ts'
+import { useEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
+import agentService from '../../../shared/api/agent.ts'
+import { queryKeys } from '../../../shared/api/queryKeys.ts'
+import type { AdminErrorType } from '../types/admin.ts'
 
 const POLL_INTERVAL_MS = 15_000
 
 export function useAdminDashboard() {
-  const [data, setData] = useState<AdminDashboardData | null>(null)
-  const [loading, setLoading] = useState<boolean>(true)
-  const [error, setError] = useState<AdminErrorType>(null)
-  const [lastUpdated, setLastUpdated] = useState<Date>()
-
-  const dataRef = useRef<AdminDashboardData | null>(null)
-
-  const fetchStats = useCallback(async (signal?: AbortSignal) => {
-    try {
-      const nextData = await agentService.Admin.getDashboardData(signal)
-
-      if (signal?.aborted) return
-
-      setError(null)
-
-      if (!isDashboardEqual(dataRef.current, nextData)) {
-        dataRef.current = nextData
-        setData(nextData)
-        setLastUpdated(new Date())
-      }
-    } catch (err) {
-      if (
-        signal?.aborted ||
-        (isAxiosError(err) && err.code === 'ERR_CANCELED')
-      ) {
-        return
-      }
-
-      if (isAxiosError(err) && err.response?.status === 403) {
-        setError('forbidden')
-      } else if (!dataRef.current) {
-        setError('network')
-      }
-      console.error('Admin dashboard fetch error:', err)
-    } finally {
-      if (!signal?.aborted) {
-        setLoading(false)
-      }
-    }
-  }, [])
-
+  const query = useQuery({
+    queryKey: queryKeys.admin.dashboard,
+    queryFn: ({ signal }) => agentService.Admin.getDashboardData(signal),
+    staleTime: POLL_INTERVAL_MS,
+    refetchInterval: POLL_INTERVAL_MS,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: 'always',
+  })
   useEffect(() => {
-    let timeoutId: ReturnType<typeof setTimeout>
-    let controller = new AbortController()
-    let isMounted = true
-
-    const scheduleNextPoll = () => {
-      if (!isMounted || document.hidden) return
-      timeoutId = setTimeout(runPoll, POLL_INTERVAL_MS)
+    if (query.error) {
+      console.error('Admin dashboard fetch error:', query.error)
     }
+  }, [query.error])
 
-    const runPoll = async () => {
-      controller.abort()
-      controller = new AbortController()
-      await fetchStats(controller.signal)
-      scheduleNextPoll()
-    }
-
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        clearTimeout(timeoutId)
-        controller.abort()
-      } else {
-        runPoll()
-      }
-    }
-
-    runPoll()
-    document.addEventListener('visibilitychange', handleVisibilityChange)
-
-    return () => {
-      isMounted = false
-      clearTimeout(timeoutId)
-      controller.abort()
-      document.removeEventListener('visibilitychange', handleVisibilityChange)
-    }
-  }, [fetchStats])
+  let error: AdminErrorType = null
+  if (isAxiosError(query.error) && query.error.response?.status === 403) {
+    error = 'forbidden'
+  } else if (query.error && !query.data) {
+    error = 'network'
+  }
 
   return {
-    data,
-    loading,
+    data: query.data ?? null,
+    loading: query.isPending,
     error,
-    lastUpdated,
-    refetch: () => fetchStats(),
+    lastUpdated: new Date(query.dataUpdatedAt),
+    refetch: query.refetch,
   }
 }

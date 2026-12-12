@@ -5,7 +5,7 @@ import type { UpdateUserDto, UserDto } from '../types/user'
 import type { EmojiDto } from '../../pages/chats/types/emoji'
 import type { BinlistResponseDto } from '../../pages/chats/types/binlist'
 import type { GifResponseDto } from '../../pages/chats/types/gif'
-import type { ChatDto } from '../../pages/chats/types/chat'
+import type { ChatDto, MessageDto } from '../../pages/chats/types/chat'
 import type { AdminDashboardData } from '../../pages/admin/types/admin.ts'
 
 const agent = axios.create({
@@ -78,11 +78,15 @@ const Auth = {
 }
 
 const Chats = {
-  list: () => requests.get<ChatDto[]>('/api/v1/Chats/list'),
-  listCount: (count: number) =>
-    requests.get<ChatDto[] | null>(`/api/v1/Chats/list/${count}`),
-  messages: (chatId: string) =>
-    requests.get<any[]>(`/api/v1/Chats/${chatId}/messages?limit=50&offset=0`),
+  list: (signal?: AbortSignal) =>
+    requests.get<ChatDto[]>('/api/v1/Chats/list', signal),
+  listCount: (count: number, signal?: AbortSignal) =>
+    requests.get<ChatDto[] | null>(`/api/v1/Chats/list/${count}`, signal),
+  messages: (chatId: string, signal?: AbortSignal) =>
+    requests.get<MessageDto[]>(
+      `/api/v1/Chats/${chatId}/messages?limit=50&offset=0`,
+      signal,
+    ),
   create: (receiverId: string, name: string) =>
     requests.post<any>(`/api/v1/Chats/create/${receiverId}`, {
       name: name,
@@ -90,20 +94,25 @@ const Chats = {
     }),
   sendMessage: (body: any) =>
     requests.post<any>('/api/v1/Chats/messages', body),
-  getMembers: (chatId: string) =>
-    requests.get<UserDto[]>(`/api/v1/Chats/${chatId}/get-members`),
+  getMembers: (chatId: string, signal?: AbortSignal) =>
+    requests.get<UserDto[]>(`/api/v1/Chats/${chatId}/get-members`, signal),
   remove: (chatId: string) => requests.delete(`/api/v1/Chats/${chatId}`),
 }
 
 const Users = {
-  search: (username: string) =>
-    requests.get<any[]>(`/api/v1/Users/search-user/${username}`),
+  search: (username: string, signal?: AbortSignal) =>
+    requests.get<any[]>(
+      `/api/v1/Users/search-user/${encodeURIComponent(username)}`,
+      signal,
+    ),
 
-  me: () => requests.get<UserDto>(`/api/v1/Users/me`),
+  me: (signal?: AbortSignal) =>
+    requests.get<UserDto>('/api/v1/Users/me', signal),
 
   mePut: (body: UpdateUserDto) =>
     requests.put<UserDto>('/api/v1/Users/me', body),
-  getMe: () => requests.get<any>('/api/v1/Users/me'),
+  getMe: (signal?: AbortSignal) =>
+    requests.get<UserDto>('/api/v1/Users/me', signal),
   deleteDevice: (deviceId: string) =>
     requests.delete(`/api/v1/Users/devices/${deviceId}`),
 }
@@ -120,22 +129,30 @@ const Keys = {
 }
 
 const Emojis = {
-  getAll: () => requests.get<EmojiDto[]>('/api/v1/Emojis/'),
+  getAll: (signal?: AbortSignal) =>
+    requests.get<EmojiDto[]>('/api/v1/Emojis/', signal),
 
-  getBySearch: (query: string) =>
-    requests.get<EmojiDto[]>(`/api/v1/Emojis/search?query=${query}`),
+  getBySearch: (query: string, signal?: AbortSignal) =>
+    requests.get<EmojiDto[]>(
+      `/api/v1/Emojis/search?query=${encodeURIComponent(query)}`,
+      signal,
+    ),
 }
 
 const Gifs = {
-  getTrending: () => requests.get<GifResponseDto>('/api/v1/Gifs/trending'),
+  getTrending: (signal?: AbortSignal) =>
+    requests.get<GifResponseDto>('/api/v1/Gifs/trending', signal),
 
-  getBySearch: (query: string) =>
-    requests.get<GifResponseDto>(`/api/v1/Gifs/search?query=${query}`),
+  getBySearch: (query: string, signal?: AbortSignal) =>
+    requests.get<GifResponseDto>(
+      `/api/v1/Gifs/search?query=${encodeURIComponent(query)}`,
+      signal,
+    ),
 }
 
 const Enrichment = {
-  getCardData: (bin: string) =>
-    requests.get<BinlistResponseDto>(`/api/v1/Binlist/card/${bin}`),
+  getCardData: (bin: string, signal?: AbortSignal) =>
+    requests.get<BinlistResponseDto>(`/api/v1/Binlist/card/${bin}`, signal),
 }
 const Admin = {
   getDashboardData: (signal?: AbortSignal) =>

@@ -1,8 +1,9 @@
-import React, { useEffect, useEffectEvent, useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import agent from '../../../shared/api/agent'
+import { queryKeys } from '../../../shared/api/queryKeys'
 import { wipeLocalData, clearAuthData } from '../../../shared/api/db'
 import ChatSocketService from '../services/ChatSocketService'
-import { ChangePasswordModal } from '../../auth/components/ChangePasswordModal'
 import { Avatar, AvatarFallback } from '../../../shared/components/avatar'
 import { ScrollArea } from '../../../shared/components/scroll-area'
 import { Button } from '../../../shared/components/button'
@@ -10,15 +11,12 @@ import { Input } from '../../../shared/components/input'
 import { EncryptionService } from '../../../shared/utils/encryptionService'
 import {
   Search,
-  Settings,
   LogOut,
   User,
   UserPlus,
   Loader2,
   MessageSquarePlus,
   ShieldAlert,
-  InfoIcon,
-  EllipsisVertical,
 } from 'lucide-react'
 import {
   DropdownMenu,
@@ -52,27 +50,30 @@ export const ChatSidebar = ({
   chatMembers,
 }: SidebarProps) => {
   const [searchQuery, setSearchQuery] = useState('')
-  const [searchResults, setSearchResults] = useState<any[]>([])
-  const [isSearching, setIsSearching] = useState(false)
+  const [submittedSearch, setSubmittedSearch] = useState('')
   const [isCreating, setIsCreating] = useState(false)
+  const userSearchQuery = useQuery({
+    queryKey: queryKeys.users.search(submittedSearch),
+    queryFn: ({ signal }) => agent.Users.search(submittedSearch, signal),
+    enabled: submittedSearch.length > 0,
+    staleTime: 30_000,
+  })
+  const searchResults = userSearchQuery.data ?? []
+  const isSearching = userSearchQuery.isFetching
+  useEffect(() => {
+    if (userSearchQuery.isError) {
+      console.error('User search error:', userSearchQuery.error)
+    }
+  }, [userSearchQuery.error, userSearchQuery.isError])
 
   // const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const [isLogoutOpen, setIsLogoutOpen] = useState(false)
   const [shouldWipe, setShouldWipe] = useState(false)
 
-  const handleSearch = async (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && searchQuery.trim() !== '') {
-      setIsSearching(true)
-      try {
-        const users = await agent.Users.search(searchQuery)
-        setSearchResults(users)
-      } catch (err) {
-        console.error(err)
-        setSearchResults([])
-      } finally {
-        setIsSearching(false)
-      }
+      setSubmittedSearch(searchQuery.trim())
     }
   }
 
@@ -119,7 +120,7 @@ export const ChatSidebar = ({
       }
 
       await refreshChats()
-      setSearchResults([])
+      setSubmittedSearch('')
       setSearchQuery('')
     } catch (err) {
       console.error('Create Chat Error:', err)
@@ -193,7 +194,7 @@ export const ChatSidebar = ({
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value)
-              if (e.target.value === '') setSearchResults([])
+              if (e.target.value === '') setSubmittedSearch('')
             }}
             onKeyDown={handleSearch}
             placeholder="Знайти юзера..."

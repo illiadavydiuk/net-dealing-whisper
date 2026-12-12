@@ -17,7 +17,7 @@ export default function AdminPage() {
     return (
       <div className="h-screen flex flex-col items-center justify-center gap-3 text-red-500">
         <ShieldAlert className="w-10 h-10" />
-        <p className="font-bold">Доступ заборонено</p>
+        <p className="font-bold">Access denied</p>
       </div>
     )
   }
@@ -26,12 +26,12 @@ export default function AdminPage() {
     return (
       <div className="h-screen flex flex-col items-center justify-center gap-4 text-gray-600">
         <WifiOff className="w-10 h-10 text-gray-400" />
-        <p className="font-bold">Не вдалося завантажити дані панелі</p>
+        <p className="font-bold">Could not load the data</p>
         <button
-          onClick={refetch}
+          onClick={() => void refetch()}
           className="px-5 py-2.5 rounded-xl bg-[#348F96] text-white text-sm font-bold hover:opacity-90 transition-opacity"
         >
-          Спробувати ще раз
+          Try again
         </button>
       </div>
     )
