@@ -1,9 +1,8 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet } from 'react-router-dom'
 
 const AuthLayout = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#f9fafb] p-6 selection:bg-[#348F96]/20">
-      
       {/* <div className="w-full max-w-[440px] bg-white border border-gray-100 rounded-[2.5rem] p-10 shadow-2xl shadow-blue-900/5 animate-in fade-in duration-700">
         
         <div className="flex justify-center mb-10">
@@ -16,10 +15,10 @@ const AuthLayout = () => {
         
       </div> */}
       <div className="relative">
-          <Outlet />
-        </div>
+        <Outlet />
+      </div>
     </div>
-  );
-};
+  )
+}
 
-export default AuthLayout;
+export default AuthLayout

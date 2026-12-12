@@ -428,3 +428,4 @@ minio-data
 .env.production
 
 .VSCodeCounter
+.idea

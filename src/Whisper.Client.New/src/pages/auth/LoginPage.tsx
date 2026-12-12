@@ -1,5 +1,5 @@
-import { Login } from './components/Login';
-import { Link } from 'react-router-dom'; 
+import { Login } from './components/Login'
+import { Link } from 'react-router-dom'
 
 const LoginPage = () => {
   return (
@@ -18,22 +18,24 @@ const LoginPage = () => {
       <div className="pt-2">
         <p className="text-center text-sm text-gray-500 font-medium">
           New to Whisper?{' '}
-          <Link 
-            to="/auth/signup" 
+          <Link
+            to="/auth/signup"
             className="text-[#3E93E6] font-bold hover:text-[#40C3CC] transition-colors underline underline-offset-4"
           >
             Create identity
           </Link>
         </p>
       </div>
-      
+
       <div className="flex justify-center items-center gap-2 opacity-20">
         <div className="h-[1px] w-8 bg-gray-300" />
-        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-500">E2EE</span>
+        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-500">
+          E2EE
+        </span>
         <div className="h-[1px] w-8 bg-gray-300" />
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default LoginPage;
+export default LoginPage
