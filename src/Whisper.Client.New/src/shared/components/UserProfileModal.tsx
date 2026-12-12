@@ -1,5 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import agent from '../api/agent'
+import { queryKeys } from '../api/queryKeys'
 import { Avatar, AvatarFallback } from './avatar'
 import type { UpdateUserDto, UserDto } from '../types/user'
 import { Input } from './input'
@@ -16,19 +18,22 @@ export const UserProfile = ({
   const [user, setUser] = useState<UserDto | null>(null)
   const [data, setData] = useState({ old: '', new: '', confirm: '' })
   const [loading, setLoading] = useState(false)
+  const queryClient = useQueryClient()
+  const userQuery = useQuery({
+    queryKey: queryKeys.users.me,
+    queryFn: ({ signal }) => agent.Users.me(signal),
+    enabled: isOpen,
+    staleTime: 60_000,
+  })
+  useEffect(() => {
+    if (userQuery.isError) {
+      console.error('Could not get the user:', userQuery.error)
+    }
+  }, [userQuery.error, userQuery.isError])
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [isPfpUploading, setIsPfpUploading] = useState(false)
   const [pfpBlobUrl, setPfpBlobUrl] = useState<string>('')
-
-  const loadUser = async () => {
-    try {
-      const data = await agent.Users.me()
-      setUser(data)
-    } catch (err) {
-      console.log(`Could not get the user: ${err}`)
-    }
-  }
 
   useEffect(() => {
     let objectUrl = ''
@@ -60,18 +65,8 @@ export const UserProfile = ({
   }, [user?.pfpLink])
 
   useEffect(() => {
-    if (isOpen) {
-      const loadUser = async () => {
-        try {
-          const userData = await agent.Users.me()
-          setUser(userData)
-        } catch (err) {
-          console.log(`Error: ${err}`)
-        }
-      }
-      loadUser()
-    }
-  }, [isOpen])
+    if (isOpen && userQuery.data) setUser(userQuery.data)
+  }, [isOpen, userQuery.data])
 
   if (!isOpen) return null
 
@@ -92,11 +87,13 @@ export const UserProfile = ({
 
   const handleClose = async () => {
     try {
-      await agent.Users.mePut({
+      const updatedUser = await agent.Users.mePut({
         displayName: user?.displayName,
         bio: user?.bio,
         pfpLink: user?.pfpLink,
       } as UpdateUserDto)
+      queryClient.setQueryData(queryKeys.users.me, updatedUser)
+      setUser(updatedUser)
       onClose()
     } catch (err) {
       console.log('Could not update user data' + err)

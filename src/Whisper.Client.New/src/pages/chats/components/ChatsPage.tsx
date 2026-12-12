@@ -1,49 +1,114 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import agent from '../../../shared/api/agent'
+import { queryKeys } from '../../../shared/api/queryKeys'
 import chatSocketService from '../services/ChatSocketService'
 import { db, getAuthTokenFromDB } from '../../../shared/api/db'
 import { EncryptionService } from '../../../shared/utils/encryptionService'
 import { ChatSidebar } from './ChatSidebar'
 import { ChatWindow } from './ChatWindow'
 import { UserInfoSidebar } from './UserInfoSidebar'
-import { DeliveryStatus, type ChatDto, type MessageDto } from '../types/chat'
+import { DeliveryStatus, type MessageDto } from '../types/chat'
 import type { UserDto } from '../../../shared/types/user'
 
 export const ChatsPageFeature = () => {
-  const [chats, setChats] = useState<ChatDto[]>([])
-  const [chatUpdate, setChatUpdate] = useState<number>(0)
-  const [messages, setMessages] = useState<MessageDto[]>([])
   const [decryptedMessages, setDecryptedMessages] = useState<
     Record<string, string>
   >({})
   const [typingUsers, setTypingUsers] = useState<Set<string>>(new Set())
-  const [activeChatMembers, setActiveChatMembers] = useState<any[]>([])
   const [selectedChatId, setSelectedChatId] = useState<string | undefined>(
     undefined,
   )
-  const [selectedChat, setSelectedChat] = useState<ChatDto>()
   const [showInfo, setShowInfo] = useState(false)
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const [profileData, setProfileData] = useState<UserDto>()
-  const [activeUser, setActiveUser] = useState<UserDto>()
-  const [chatMembers, setChatMembers] = useState<Record<string, UserDto[]>>()
-
-  const chatsRef = useRef(chats)
+  const queryClient = useQueryClient()
+  const chatsQuery = useQuery({
+    queryKey: queryKeys.chats.list(),
+    queryFn: ({ signal }) => agent.Chats.list(signal),
+    staleTime: 8_000,
+    refetchOnMount: 'always',
+  })
+  const chats = chatsQuery.data ?? []
+  const activeUserQuery = useQuery({
+    queryKey: queryKeys.users.me,
+    queryFn: ({ signal }) => agent.Users.getMe(signal),
+    staleTime: 60_000,
+  })
+  const activeUser = activeUserQuery.data
+  const chatMemberQueries = useQueries({
+    queries: chats.map((chat) => ({
+      queryKey: queryKeys.chats.members(chat.id),
+      queryFn: async ({ signal }: { signal: AbortSignal }) => {
+        try {
+          return await agent.Chats.getMembers(chat.id, signal)
+        } catch (error) {
+          console.error(
+            `Помилка завантаження учасників чату ${chat.id}:`,
+            error,
+          )
+          throw error
+        }
+      },
+      staleTime: 60_000,
+    })),
+  })
+  const chatMembers = chats.reduce<Record<string, UserDto[]>>(
+    (members, chat, index) => {
+      const data = chatMemberQueries[index]?.data
+      if (data) members[chat.id] = data
+      return members
+    },
+    {},
+  )
+  const messagesQuery = useQuery({
+    queryKey: queryKeys.chats.messages(selectedChatId ?? ''),
+    queryFn: async ({ signal }) => {
+      if (!selectedChatId) return Promise.resolve([])
+      try {
+        return await agent.Chats.messages(selectedChatId, signal)
+      } catch (error) {
+        console.error('Помилка завантаження історії чату:', error)
+        throw error
+      }
+    },
+    enabled: Boolean(selectedChatId),
+  })
+  const messages = useMemo(
+    () =>
+      (messagesQuery.data ?? []).filter(
+        (message) => !message.ciphertext.startsWith('#InitCode'),
+      ),
+    [messagesQuery.data],
+  )
+  const loadedHistoryRef = useRef(new Set<string>())
+  const joinedChatRef = useRef<string | null>(null)
+  const selectedChatIdRef = useRef(selectedChatId)
   useEffect(() => {
-    chatsRef.current = chats
-  }, [chats])
-
-  useEffect(() => {
-    const getActiveUser = async () => {
-      setActiveUser(await agent.Users.getMe())
+    if (chatsQuery.error) {
+      console.error('Помилка завантаження списку чатів:', chatsQuery.error)
     }
-    getActiveUser()
-  }, [])
+  }, [chatsQuery.error])
+  useEffect(() => {
+    if (activeUserQuery.error) {
+      console.error(
+        'Помилка завантаження активного користувача:',
+        activeUserQuery.error,
+      )
+    }
+  }, [activeUserQuery.error])
+  useEffect(() => {
+    selectedChatIdRef.current = selectedChatId
+    if (!selectedChatId) joinedChatRef.current = null
+  }, [selectedChatId])
 
   const activeChat = useMemo(
     () => chats.find((c) => c.id === selectedChatId),
     [chats, selectedChatId],
   )
+  const activeChatMembers = selectedChatId
+    ? (chatMembers[selectedChatId] ?? [])
+    : []
 
   const isPartnerTyping = useMemo(() => {
     if (!selectedChatId || !currentUserId || !activeChatMembers.length)
@@ -58,14 +123,11 @@ export const ChatsPageFeature = () => {
     return typingUsers.has(String(partnerId).toLowerCase())
   }, [selectedChatId, currentUserId, typingUsers, activeChatMembers])
 
-  const loadChats = useCallback(async () => {
-    try {
-      const data = await agent.Chats.list()
-      setChats(data)
-    } catch (err) {
-      console.error('Помилка завантаження списку чатів:', err)
-    }
-  }, [])
+  const refreshChats = useCallback(async () => {
+    await queryClient.invalidateQueries({
+      queryKey: queryKeys.chats.list(),
+    })
+  }, [queryClient])
 
   const getChatSharedKey = async (chatId: string) => {
     const auth = await db.auth.toCollection().last()
@@ -104,23 +166,26 @@ export const ChatsPageFeature = () => {
   )
 
   useEffect(() => {
-    loadChats()
-  }, [loadChats])
-
-  useEffect(() => {
     if (chats.length === 0) return
-    const getChatMembers = async (chatId: string) => {
-      const members = await agent.Chats.getMembers(chatId)
-      setChatMembers((prev) => ({
-        ...prev,
-        [chatId]: members,
-      }))
-    }
-
-    chats.forEach((chat) => {
-      getChatMembers(chat.id)
-    })
-  }, [chats])
+    const intervalId = setInterval(() => {
+      if (document.hidden) return
+      void queryClient
+        .fetchQuery({
+          queryKey: queryKeys.chats.listCount(chats.length),
+          queryFn: ({ signal }) => agent.Chats.listCount(chats.length, signal),
+          staleTime: 0,
+        })
+        .then((updatedChats) => {
+          if (updatedChats) {
+            queryClient.setQueryData(queryKeys.chats.list(), updatedChats)
+          }
+        })
+        .catch((err: unknown) => {
+          console.error('Помилка оновлення списку чатів:', err)
+        })
+    }, 8_000)
+    return () => clearInterval(intervalId)
+  }, [chats.length, queryClient])
 
   useEffect(() => {
     const connect = async () => {
@@ -138,6 +203,11 @@ export const ChatsPageFeature = () => {
 
       try {
         await chatSocketService.startConnection(token)
+        const selectedChatId = selectedChatIdRef.current
+        if (selectedChatId && joinedChatRef.current !== selectedChatId) {
+          await chatSocketService.joinChat(selectedChatId)
+          joinedChatRef.current = selectedChatId
+        }
 
         chatSocketService.onMessageNew(async (newMsg: MessageDto) => {
           setTypingUsers((prev) => {
@@ -152,7 +222,7 @@ export const ChatsPageFeature = () => {
               newMsg.ciphertext,
             )
             if (success) {
-              await loadChats()
+              await refreshChats()
             }
             return
           }
@@ -167,10 +237,17 @@ export const ChatsPageFeature = () => {
             setDecryptedMessages((prev) => ({ ...prev, [newMsg.id]: plain }))
           }
 
-          setMessages((prev) => {
-            if (prev.some((m) => m.id === newMsg.id)) return prev
-            return [...prev, newMsg]
-          })
+          queryClient.setQueryData<MessageDto[]>(
+            queryKeys.chats.messages(newMsg.chatId),
+            (previous) => {
+              if (
+                !previous ||
+                previous.some((message) => message.id === newMsg.id)
+              )
+                return previous
+              return [...previous, newMsg]
+            },
+          )
         })
 
         chatSocketService.onMessageEdited(async (editedMessage: MessageDto) => {
@@ -181,14 +258,18 @@ export const ChatsPageFeature = () => {
               editedMessage.wrappedKey,
               key,
             )
-            setDecryptedMessages((prev) => {
-              prev[editedMessage.id] = plainText
-              return prev
-            })
+            setDecryptedMessages((prev) => ({
+              ...prev,
+              [editedMessage.id]: plainText,
+            }))
           }
 
-          setMessages((prev) =>
-            prev.map((m) => (m.id === editedMessage.id ? editedMessage : m)),
+          queryClient.setQueryData<MessageDto[]>(
+            queryKeys.chats.messages(editedMessage.chatId),
+            (previous) =>
+              previous?.map((message) =>
+                message.id === editedMessage.id ? editedMessage : message,
+              ),
           )
         })
 
@@ -197,7 +278,10 @@ export const ChatsPageFeature = () => {
             const { [message.id]: _, ...res } = prev
             return res
           })
-          setMessages((prev) => prev.filter((m) => m.id !== message.id))
+          queryClient.setQueryData<MessageDto[]>(
+            queryKeys.chats.messages(message.chatId),
+            (previous) => previous?.filter((item) => item.id !== message.id),
+          )
         })
 
         chatSocketService.onTypingStarted((userId) => {
@@ -215,22 +299,30 @@ export const ChatsPageFeature = () => {
         })
 
         chatSocketService.onMessageDelivered((messageId: string) => {
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === messageId
-                ? { ...m, deliveryStatus: DeliveryStatus.Delivered }
-                : m,
-            ),
+          const chatId = selectedChatIdRef.current
+          if (!chatId) return
+          queryClient.setQueryData<MessageDto[]>(
+            queryKeys.chats.messages(chatId),
+            (previous) =>
+              previous?.map((message) =>
+                message.id === messageId
+                  ? { ...message, deliveryStatus: DeliveryStatus.Delivered }
+                  : message,
+              ),
           )
         })
 
         chatSocketService.onMessageRead((messageId: string) => {
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === messageId
-                ? { ...m, deliveryStatus: DeliveryStatus.Read }
-                : m,
-            ),
+          const chatId = selectedChatIdRef.current
+          if (!chatId) return
+          queryClient.setQueryData<MessageDto[]>(
+            queryKeys.chats.messages(chatId),
+            (previous) =>
+              previous?.map((message) =>
+                message.id === messageId
+                  ? { ...message, deliveryStatus: DeliveryStatus.Read }
+                  : message,
+              ),
           )
         })
       } catch (err) {
@@ -242,55 +334,63 @@ export const ChatsPageFeature = () => {
     return () => {
       chatSocketService.offAll()
     }
-  }, [loadChats, currentUserId])
+  }, [currentUserId, queryClient, refreshChats])
 
   useEffect(() => {
-    if (!selectedChatId) return
+    if (!selectedChatId || !messagesQuery.data) return
+    const chatId = selectedChatId
+    const history = messagesQuery.data
+    const shouldProcessHistory = !loadedHistoryRef.current.has(chatId)
+    if (shouldProcessHistory) loadedHistoryRef.current.add(chatId)
 
     const loadData = async () => {
       try {
-        console.log(`[Chat] Завантаження історії для ${selectedChatId}`)
-        const [members, history] = await Promise.all([
-          agent.Chats.getMembers(selectedChatId),
-          agent.Chats.messages(selectedChatId),
-        ])
-
-        setActiveChatMembers(members)
-
-        const initMsg = history.find((m: any) =>
-          m.ciphertext.startsWith('#InitCode'),
-        )
-        if (initMsg) {
-          const existingKey = await getChatSharedKey(selectedChatId)
-          if (!existingKey) {
-            console.log(
-              '[Crypto] Знайдено InitCode в історії, ключ відсутній. Ініціалізація...',
-            )
-            const res = await EncryptionService.initializeReceiverSide(
-              selectedChatId,
-              initMsg.ciphertext,
-            )
-            if (res) await loadChats()
+        if (shouldProcessHistory) {
+          const initMsg = history.find((message) =>
+            message.ciphertext.startsWith('#InitCode'),
+          )
+          if (initMsg) {
+            const existingKey = await getChatSharedKey(chatId)
+            if (!existingKey) {
+              console.log(
+                '[Crypto] Знайдено InitCode в історії, ключ відсутній. Ініціалізація...',
+              )
+              const initialized =
+                await EncryptionService.initializeReceiverSide(
+                  chatId,
+                  initMsg.ciphertext,
+                )
+              if (initialized) await refreshChats()
+            }
           }
+          await decryptBatch(
+            history.filter(
+              (message) => !message.ciphertext.startsWith('#InitCode'),
+            ),
+            chatId,
+          )
         }
 
-        const displayMsgs = history.filter(
-          (m: any) => !m.ciphertext.startsWith('#InitCode'),
-        )
-        setMessages(displayMsgs)
-
-        await decryptBatch(displayMsgs, selectedChatId)
-
-        if (chatSocketService.isConnected()) {
-          await chatSocketService.joinChat(selectedChatId)
+        if (
+          joinedChatRef.current !== chatId &&
+          chatSocketService.isConnected()
+        ) {
+          await chatSocketService.joinChat(chatId)
+          joinedChatRef.current = chatId
         }
       } catch (err) {
         console.error('Помилка завантаження даних чату:', err)
       }
     }
 
-    loadData()
-  }, [selectedChatId, decryptBatch, loadChats])
+    void loadData()
+  }, [
+    selectedChatId,
+    currentUserId,
+    messagesQuery.data,
+    decryptBatch,
+    refreshChats,
+  ])
 
   const handleSendMessage = async (
     content: string,
@@ -371,9 +471,9 @@ export const ChatsPageFeature = () => {
 
   // handles opening of profile info and sets the user for it
   const handleOpenProfile = async () => {
-    if (!activeChat || !chatMembers || !selectedChat) return
+    if (!activeChat) return
     try {
-      const user = chatMembers[selectedChat.id].find(
+      const user = chatMembers[activeChat.id]?.find(
         (member) => member.id != activeUser?.id,
       )
       if (user) {
@@ -386,55 +486,34 @@ export const ChatsPageFeature = () => {
   }
 
   const handleChatRemoval = async () => {
-    if (!selectedChat) return
-    agent.Chats.remove(selectedChat.id)
+    if (!activeChat) return
+    await agent.Chats.remove(activeChat.id)
     const localDb = await db.auth.toCollection().last()
     if (localDb) {
-      // console.log(localDb.chats.filter((chat) => chat.chatId != activeChat.id))
       await db.auth.put({
         ...localDb,
-        chats: localDb.chats.filter((chat) => chat.chatId != selectedChat.id),
+        chats: localDb.chats.filter((chat) => chat.chatId != activeChat.id),
       })
     }
-    loadChats()
+    queryClient.removeQueries({
+      queryKey: ['chats', activeChat.id],
+    })
+    await refreshChats()
     setSelectedChatId(undefined)
   }
 
-  // set active chat when selectedChatId is updated
-  useEffect(() => {
-    setSelectedChat(chats.find((chat) => chat.id === selectedChatId))
-  }, [selectedChatId])
-
   // handle chat info panel update when switching chats
   useEffect(() => {
-    if (showInfo && selectedChat && chatMembers) {
+    if (showInfo && activeChat) {
       console.log('Update happened just now!')
-      const user = chatMembers[selectedChat.id].find(
+      const user = chatMembers[activeChat.id]?.find(
         (member) => member.id != activeUser?.id,
       )
       if (user) {
         setProfileData(user)
       }
     }
-  }, [selectedChat])
-
-  // running every 8 seconds triggering chat update function
-  useEffect(() => {
-    const intervalId = setInterval(() => {
-      setChatUpdate((prev) => prev + 1)
-    }, 8000)
-    return () => clearInterval(intervalId)
-  }, [])
-
-  // updating chat list if new chat appeared on trigger
-  useEffect(() => {
-    if (chatUpdate < 1) return
-    const updateChats = async () => {
-      const updatedChats = await agent.Chats.listCount(chats.length)
-      if (updatedChats) setChats(updatedChats)
-    }
-    updateChats()
-  }, [chatUpdate])
+  }, [showInfo, activeChat, chatMembers, activeUser])
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[#f9fafb]">
@@ -442,13 +521,13 @@ export const ChatsPageFeature = () => {
         chats={chats}
         activeUser={activeUser}
         onSelectChat={(id) => setSelectedChatId(id)}
-        refreshChats={loadChats}
+        refreshChats={refreshChats}
         activeChatId={selectedChatId}
         chatMembers={chatMembers}
       />
-      {selectedChat ? (
+      {activeChat ? (
         <ChatWindow
-          activeChat={selectedChat}
+          activeChat={activeChat}
           messages={messages}
           decryptedMessages={decryptedMessages}
           currentUserId={currentUserId}
@@ -459,9 +538,7 @@ export const ChatsPageFeature = () => {
           onMessageRemove={handleMessageRemove}
           onMessageRead={handleMessageRead}
           onChatRemoval={handleChatRemoval}
-          activeChatMembers={
-            chatMembers ? chatMembers[selectedChat.id] : undefined
-          }
+          activeChatMembers={chatMembers[activeChat.id]}
         />
       ) : (
         <p>{/* Select chat to begin chatting */}</p>

@@ -1,36 +1,9 @@
-import { useEffect, useState, useCallback } from 'react'
-import agentService from '../../shared/api/agent'
 import { AdminDashboard } from './components/AdminDashboard'
-import { Loader2 } from 'lucide-react'
+import { Loader2, ShieldAlert, WifiOff } from 'lucide-react'
+import { useAdminDashboard } from './hooks/useAdminDashboard.ts'
 
-const AdminPage = () => {
-  const [data, setData] = useState<any>(null)
-  const [loading, setLoading] = useState(true)
-  const [lastUpdated, setLastUpdated] = useState<string>(
-    new Date().toLocaleTimeString(),
-  )
-
-  const fetchStats = useCallback(async () => {
-    try {
-      const res = await agentService.Admin.getDashboardData()
-      setData(res)
-      setLastUpdated(new Date().toLocaleTimeString())
-    } catch (err) {
-      console.error('Admin error:', err)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    fetchStats()
-
-    const interval = setInterval(() => {
-      fetchStats()
-    }, 15000)
-
-    return () => clearInterval(interval)
-  }, [fetchStats])
+export default function AdminPage() {
+  const { data, loading, error, lastUpdated, refetch } = useAdminDashboard()
 
   if (loading) {
     return (
@@ -40,15 +13,29 @@ const AdminPage = () => {
     )
   }
 
-  if (!data) {
+  if (error === 'forbidden') {
     return (
-      <div className="h-screen flex items-center justify-center text-red-500 font-bold">
-        Access Denied
+      <div className="h-screen flex flex-col items-center justify-center gap-3 text-red-500">
+        <ShieldAlert className="w-10 h-10" />
+        <p className="font-bold">Access denied</p>
+      </div>
+    )
+  }
+
+  if (error === 'network' || !data) {
+    return (
+      <div className="h-screen flex flex-col items-center justify-center gap-4 text-gray-600">
+        <WifiOff className="w-10 h-10 text-gray-400" />
+        <p className="font-bold">Could not load the data</p>
+        <button
+          onClick={() => void refetch()}
+          className="px-5 py-2.5 rounded-xl bg-[#348F96] text-white text-sm font-bold hover:opacity-90 transition-opacity"
+        >
+          Try again
+        </button>
       </div>
     )
   }
 
   return <AdminDashboard data={data} lastUpdated={lastUpdated} />
 }
-
-export default AdminPage

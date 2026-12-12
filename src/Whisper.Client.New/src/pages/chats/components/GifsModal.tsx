@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
-import type { GifDto, GifResponseDto } from '../types/gif'
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import type { GifDto } from '../types/gif'
 import agent from '../../../shared/api/agent'
+import { queryKeys } from '../../../shared/api/queryKeys'
 import { Button } from '../../../shared/components/button'
 import { Input } from '../../../shared/components/input'
 import { ScrollArea } from 'radix-ui'
@@ -12,37 +14,34 @@ export const GifsModal = ({
   isOpen: boolean
   onSelect: (gifLink: string) => void
 }) => {
-  const [gifs, setGifs] = useState<GifDto[]>([])
   const [searchQuery, setSearchQuery] = useState<string>('')
-
-  const fetchGifsTrending = async () => {
-    updateGifs(await agent.Gifs.getTrending())
-  }
-  const fetchGifsBySearch = async () => {
-    updateGifs(await agent.Gifs.getBySearch(searchQuery))
-  }
-
-  const updateGifs = (data: GifResponseDto) => {
-    // may change quality my changing code. From lower: xs, sm, md, hd
-    const quality = 'sm'
-    if (data.result)
-      setGifs(data.data.data.map((data) => data.file[quality].gif))
-  }
-
-  const updateGifsDisplay = () => {
-    if (searchQuery.trim().length === 0) fetchGifsTrending()
-    else fetchGifsBySearch()
-  }
-
-  useEffect(() => {
-    updateGifsDisplay()
-  }, [])
+  const [submittedQuery, setSubmittedQuery] = useState('')
+  const normalizedQuery = submittedQuery.trim()
+  const gifsQuery = useQuery({
+    queryKey: normalizedQuery
+      ? queryKeys.gifs.search(normalizedQuery)
+      : queryKeys.gifs.trending,
+    queryFn: ({ signal }) =>
+      normalizedQuery
+        ? agent.Gifs.getBySearch(normalizedQuery, signal)
+        : agent.Gifs.getTrending(signal),
+    enabled: isOpen,
+    staleTime: 5 * 60_000,
+  })
+  const response = gifsQuery.data
+  const gifs: GifDto[] = response?.result
+    ? response.data.data.map((item) => item.file.sm.gif)
+    : []
 
   if (!isOpen) return null
 
   return (
     <div className="flex w-[524px] flex-wrap bg-white/85 border-2 border-[#338B97]/80 rounded-xl p-1">
-      {gifs.length === 0 ? (
+      {gifsQuery.isPending ? (
+        <p className="w-full mx-2 my-3 text-left text-xs text-gray-400">
+          Loading GIFs...
+        </p>
+      ) : gifs.length === 0 ? (
         <div className="w-full mx-2 my-3">
           <h3 className="text-left text-xl font-bold text-black mb-1">
             Service offline
@@ -61,7 +60,7 @@ export const GifsModal = ({
                 setSearchQuery(e.target.value)
               }}
               onKeyDown={(e) => {
-                if (e.key == 'Enter') updateGifsDisplay()
+                if (e.key == 'Enter') setSubmittedQuery(searchQuery)
               }}
               placeholder="Search..."
               className="border-[#338B97] m-[2px] mr-1"
@@ -81,10 +80,11 @@ export const GifsModal = ({
               <div className="flex w-full justify-between">
                 <div className="w-[49.5%]">
                   {gifs
-                    .filter((gif, i) => i % 2 == 0)
+                    .filter((_, i) => i % 2 == 0)
                     .map((gif) => {
                       return (
                         <img
+                          key={gif.url}
                           src={gif.url}
                           alt={gif.url}
                           className="w-full h-auto cursor-pointer mb-1 border-2 border-[#338B97]/80 rounded"
@@ -95,10 +95,11 @@ export const GifsModal = ({
                 </div>
                 <div className="w-[49.5%]">
                   {gifs
-                    .filter((gif, i) => i % 2 === 1)
+                    .filter((_, i) => i % 2 === 1)
                     .map((gif) => {
                       return (
                         <img
+                          key={gif.url}
                           src={gif.url}
                           className="w-full cursor-pointer mb-1 border-2 border-[#338B97]/80 rounded"
                           onClick={() => onSelect(gif.url)}

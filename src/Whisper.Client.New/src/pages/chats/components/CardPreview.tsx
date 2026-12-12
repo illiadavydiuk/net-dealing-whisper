@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { createPortal } from 'react-dom'
 import agent from '../../../shared/api/agent'
-import type { BinlistResponseDto } from '../types/binlist'
+import { queryKeys } from '../../../shared/api/queryKeys'
+import type { EmojiDto } from '../types/emoji'
 import { Loader2, CreditCard, Copy, X, Check, AlertCircle } from 'lucide-react'
 import { Button } from '../../../shared/components/button'
 
@@ -10,15 +12,33 @@ interface CardPreviewProps {
 }
 
 export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
-  const [data, setData] = useState<BinlistResponseDto | null>(null)
-  const [loading, setLoading] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
   const [isCopied, setIsCopied] = useState(false)
-  const [error, setError] = useState(false)
 
   const [coords, setCoords] = useState({ top: 0, left: 0 })
-
-  const [countryEmoji, setCountryEmoji] = useState<string>('?')
+  const bin = cardNumber.replace(/\D/g, '').substring(0, 6)
+  const cardQuery = useQuery({
+    queryKey: queryKeys.enrichment.card(bin),
+    queryFn: ({ signal }) => agent.Enrichment.getCardData(bin, signal),
+    enabled: isOpen && bin.length === 6,
+    staleTime: 24 * 60 * 60_000,
+  })
+  const countryName = cardQuery.data?.country?.name
+  const emojiQuery = useQuery<EmojiDto[]>({
+    queryKey: queryKeys.emojis.search(countryName ?? ''),
+    queryFn: ({ signal }) =>
+      agent.Emojis.getBySearch(countryName ?? '', signal),
+    enabled: isOpen && Boolean(countryName),
+    staleTime: 60 * 60_000,
+  })
+  const data = cardQuery.data
+  const error = cardQuery.isError
+  const countryEmoji = emojiQuery.data?.[0]?.character ?? '❓'
+  useEffect(() => {
+    if (cardQuery.isError) {
+      console.error('Enrichment error', cardQuery.error)
+    }
+  }, [cardQuery.error, cardQuery.isError])
 
   const triggerRef = useRef<HTMLButtonElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
@@ -33,7 +53,7 @@ export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [isOpen])
 
-  const handleToggle = async (e: React.MouseEvent) => {
+  const handleToggle = (e: React.MouseEvent) => {
     e.stopPropagation()
 
     if (triggerRef.current) {
@@ -49,26 +69,7 @@ export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
       return
     }
 
-    if (data || error) {
-      setIsOpen(true)
-      return
-    }
-
-    setLoading(true)
-    setError(false)
-    try {
-      const bin = cardNumber.replace(/\D/g, '').substring(0, 6)
-      const res = await agent.Enrichment.getCardData(bin)
-      setData(res)
-      setCountryEmoji(await getEmoji(res.country?.name))
-      setIsOpen(true)
-    } catch (err) {
-      console.error('Enrichment error', err)
-      setError(true)
-      setIsOpen(true)
-    } finally {
-      setLoading(false)
-    }
+    setIsOpen(true)
   }
 
   const handleCopy = (e: React.MouseEvent) => {
@@ -76,16 +77,6 @@ export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
     navigator.clipboard.writeText(cardNumber)
     setIsCopied(true)
     setTimeout(() => setIsCopied(false), 2000)
-  }
-
-  const getEmoji = async (countryName: string | undefined) => {
-    if (!countryName) return '❓'
-    try {
-      const emoji = (await agent.Emojis.getBySearch(countryName))[0]?.character
-      return emoji || '❓'
-    } catch {
-      return '❓'
-    }
   }
 
   return (
@@ -97,7 +88,9 @@ export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
       >
         <CreditCard className="w-3.5 h-3.5 text-[#64B59D]" />
         <span className="opacity-90">**** {cardNumber.slice(-4)}</span>
-        {loading && <Loader2 className="ml-1 w-3.5 h-3.5 animate-spin" />}
+        {isOpen && cardQuery.isFetching && (
+          <Loader2 className="ml-1 w-3.5 h-3.5 animate-spin" />
+        )}
       </button>
 
       {isOpen &&
