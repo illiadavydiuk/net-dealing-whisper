@@ -95,7 +95,7 @@ export const LoginForm = ({
         className="flex w-full flex-col gap-4"
       >
         <label className="flex w-full flex-col gap-2">
-          <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+          <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
             Email Address
           </span>
           <Input
@@ -108,7 +108,7 @@ export const LoginForm = ({
         </label>
 
         <label className="flex w-full flex-col gap-2">
-          <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+          <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
             Secure Password
           </span>
           <Input
@@ -123,7 +123,7 @@ export const LoginForm = ({
           type="button"
           onClick={handleForgotPassword}
           disabled={loginState.isSubmitting}
-          className="-mt-2 mr-1 w-fit self-end rounded-sm text-right text-[10px] font-black uppercase tracking-widest text-[#348F96] transition-colors hover:text-[#2D6BA3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6BA3] focus-visible:ring-offset-2"
+          className="-mt-2 mr-1 w-fit self-end rounded-sm text-right text-[10px] font-black uppercase tracking-widest text-[#2D6BA3] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6BA3] focus-visible:ring-offset-2"
         >
           Forgot Password?
         </button>

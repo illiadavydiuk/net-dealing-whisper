@@ -78,7 +78,7 @@ export const SignUp = () => {
           )}
         </button>
 
-        <p className="text-gray-400 text-[10px] text-center uppercase tracking-widest font-medium mt-2 leading-relaxed px-4">
+        <p className="text-gray-500 text-[10px] text-center uppercase tracking-widest font-medium mt-2 leading-relaxed px-4">
           By initializing, you generate a unique E2EE identity bundle secured by Whisper
         </p>
       </form>

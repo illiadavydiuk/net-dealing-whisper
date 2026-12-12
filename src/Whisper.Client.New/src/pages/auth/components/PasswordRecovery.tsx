@@ -171,7 +171,7 @@ export const PasswordRecovery = ({
         className="flex w-full flex-col gap-4"
       >
         {step === 'request-code' && (
-          <div className="flex items-center gap-2 px-1 text-[#348F96]">
+          <div className="flex items-center gap-2 px-1 text-[#2D6BA3]">
             <Mail className="h-4 w-4" />
             <span className="text-[10px] font-black uppercase tracking-widest">
               Identity Recovery
@@ -181,7 +181,7 @@ export const PasswordRecovery = ({
 
         {step === 'request-code' ? (
           <label className="flex w-full flex-col gap-2">
-            <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+            <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-600">
               Recovery Email
             </span>
             <Input
@@ -220,7 +220,7 @@ export const PasswordRecovery = ({
               </span>
             </div>
             <label className="flex w-full flex-col gap-2">
-              <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+              <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-600">
                 6-Digit Verification Code
               </span>
               <Input
@@ -233,7 +233,7 @@ export const PasswordRecovery = ({
             </label>
 
             <label className="flex w-full flex-col gap-2">
-              <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+              <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
                 New Secure Password
               </span>
               <Input
@@ -260,7 +260,7 @@ export const PasswordRecovery = ({
               type="button"
               onClick={handleRequestAnotherCode}
               disabled={isSubmitting}
-              className="w-full rounded-sm text-center text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 transition-colors hover:text-[#348F96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6BA3] focus-visible:ring-offset-2"
+              className="w-full rounded-sm text-center text-[10px] font-black uppercase tracking-[0.2em] text-gray-600 transition-colors hover:text-[#2D6BA3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6BA3] focus-visible:ring-offset-2"
             >
               Code not received? Try again
             </button>
@@ -271,7 +271,7 @@ export const PasswordRecovery = ({
           type="button"
           onClick={handleBack}
           disabled={isSubmitting}
-          className="flex w-full items-center justify-center gap-2 rounded-sm text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 transition-colors hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6BA3] focus-visible:ring-offset-2"
+          className="flex w-full items-center justify-center gap-2 rounded-sm text-[10px] font-black uppercase tracking-[0.2em] text-gray-600 transition-colors hover:text-[#2D6BA3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6BA3] focus-visible:ring-offset-2"
         >
           <ArrowLeft className="h-3 w-3" />
           Back to Login

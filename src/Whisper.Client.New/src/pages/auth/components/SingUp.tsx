@@ -76,7 +76,7 @@ export const SignUp = () => {
         )}
 
         <label className="flex w-full flex-col gap-2">
-          <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+          <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-600">
             Username
           </span>
           <Input
@@ -88,7 +88,7 @@ export const SignUp = () => {
         </label>
 
         <label className="flex w-full flex-col gap-2">
-          <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+          <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
             Email Address
           </span>
           <Input
@@ -101,7 +101,7 @@ export const SignUp = () => {
         </label>
 
         <label className="flex w-full flex-col gap-2">
-          <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+          <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
             Secure Password
           </span>
           <Input
@@ -128,7 +128,7 @@ export const SignUp = () => {
           )}
         </button>
 
-        <p className="mt-2 px-4 text-center text-[10px] font-medium uppercase leading-relaxed tracking-widest text-gray-400">
+        <p className="mt-2 px-4 text-center text-[10px] font-medium uppercase leading-relaxed tracking-widest text-gray-600">
           By initializing, you generate a unique E2EE identity bundle secured by
           Whisper
         </p>
