@@ -1,7 +1,7 @@
-import { ChatsPageFeature } from "./components/ChatsPage";
+import { ChatsPageFeature } from './components/ChatsPage'
 
 const ChatsPage = () => {
-  return <ChatsPageFeature />;
-};
+  return <ChatsPageFeature />
+}
 
-export default ChatsPage;
+export default ChatsPage

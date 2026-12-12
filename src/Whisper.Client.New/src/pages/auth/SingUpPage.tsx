@@ -1,5 +1,5 @@
-import { SignUp } from './components/SingUp';
-import { Link } from 'react-router-dom';
+import { SignUp } from './components/SingUp'
+import { Link } from 'react-router-dom'
 
 const SignUpPage = () => {
   return (
@@ -18,8 +18,8 @@ const SignUpPage = () => {
       <div className="pt-2">
         <p className="text-center text-sm text-gray-500 font-medium">
           Already have a session?{' '}
-          <Link 
-            to="/auth/login" 
+          <Link
+            to="/auth/login"
             className="text-[#3E93E6] font-bold hover:text-[#40C3CC] transition-all underline underline-offset-4"
           >
             Decrypt here
@@ -29,11 +29,13 @@ const SignUpPage = () => {
 
       <div className="flex justify-center items-center gap-2 opacity-20">
         <div className="h-[1px] w-8 bg-gray-300" />
-        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-500">Secure</span>
+        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-500">
+          Secure
+        </span>
         <div className="h-[1px] w-8 bg-gray-300" />
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default SignUpPage;
+export default SignUpPage
