@@ -57,7 +57,7 @@ export const ChangePasswordModal = ({
         validation.data.newPassword,
       )
       setSubmission({ kind: 'idle' })
-      alert('Готово!')
+      alert('Done!')
       onClose()
     } catch (error: unknown) {
       setSubmission({
@@ -93,7 +93,7 @@ export const ChangePasswordModal = ({
                 name="currentPassword"
                 type="password"
                 autoComplete="current-password"
-                placeholder="Старий пароль"
+                placeholder="Current password"
                 className="border-gray-200 bg-gray-50 text-[#111]"
               />
             </label>

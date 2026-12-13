@@ -16,14 +16,14 @@ export const AdminDashboard = ({ data, lastUpdated }: AdminDashboardProps) => {
   )
 
   return (
-    <div className="flex-1 bg-[#f9fafb] p-8 min-h-screen overflow-y-auto">
-      <div className="mb-12 flex justify-between items-end">
+    <main className="flex-1 bg-[#f9fafb] p-8 min-h-screen overflow-y-auto">
+      <header className="mb-12 flex justify-between items-end">
         <div>
           <div className="flex items-center gap-2 mb-2">
             <div className="w-1.5 h-4 bg-[#347D67]" />
-            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-500">
+            <h1 className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-500">
               Admin Control
-            </span>
+            </h1>
           </div>
         </div>
         <div className="text-right">
@@ -34,9 +34,12 @@ export const AdminDashboard = ({ data, lastUpdated }: AdminDashboardProps) => {
             {lastUpdated.toLocaleTimeString()}
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+      <section
+        aria-label="Статистика панелі адміністратора"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10"
+      >
         <StatisticsCard
           title="Total Users"
           value={data.totalUsers}
@@ -61,19 +64,22 @@ export const AdminDashboard = ({ data, lastUpdated }: AdminDashboardProps) => {
           Icon={Smartphone}
           hexColor="#f97316"
         />
-      </div>
+      </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <section
+        aria-label="Графіки панелі адміністратора"
+        className="grid grid-cols-1 lg:grid-cols-2 gap-8"
+      >
         <RegistrationsChart stats={sortedRegistrationStats} />
 
         <MessagesChart stats={sortedMessagesStats} />
-      </div>
+      </section>
 
       <div className="mt-12 text-center">
         <p className="text-[9px] text-gray-500 font-black uppercase tracking-[0.5em]">
           Whisper Protocol Dashboard
         </p>
       </div>
-    </div>
+    </main>
   )
 }

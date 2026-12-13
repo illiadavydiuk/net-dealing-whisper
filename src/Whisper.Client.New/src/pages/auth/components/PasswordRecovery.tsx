@@ -189,7 +189,7 @@ export const PasswordRecovery = ({
               type="email"
               name="email"
               autoComplete="email"
-              placeholder="Введіть ваш email"
+              placeholder="Enter your email"
               defaultValue={view.email}
             />
           </label>

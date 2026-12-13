@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react'
+import { memo, useState, useEffect } from 'react'
 import { Avatar, AvatarFallback } from '../../../shared/components/avatar'
 import agent from '../../../shared/api/agent'
 
 const avatarCache = new Map<string, string>()
 
-export const RemoteAvatar = ({
+export const RemoteAvatar = memo(function RemoteAvatar({
   link,
   initial,
   className,
@@ -12,33 +12,29 @@ export const RemoteAvatar = ({
   link?: string
   initial: string
   className?: string
-}) => {
-  const [blobUrl, setBlobUrl] = useState<string>('')
+}) {
+  const [loadedAvatar, setLoadedAvatar] = useState<{
+    fileId: string
+    blobUrl: string
+  } | null>(null)
+  const fileId = link?.split('/').pop()
+  const blobUrl = fileId
+    ? (avatarCache.get(fileId) ??
+      (loadedAvatar?.fileId === fileId ? loadedAvatar.blobUrl : ''))
+    : ''
 
   useEffect(() => {
-    if (!link) {
-      setBlobUrl('')
-      return
-    }
-
-    const fileId = link.split('/').pop()
-    if (!fileId) return
-
-    if (avatarCache.has(fileId)) {
-      setBlobUrl(avatarCache.get(fileId)!)
-      return
-    }
+    if (!fileId || avatarCache.has(fileId)) return
 
     let isSubscribed = true
-    let objectUrl = ''
 
     const fetchImage = async () => {
       try {
         const blob = await agent.Media.download(fileId)
         if (isSubscribed) {
-          objectUrl = URL.createObjectURL(blob)
+          const objectUrl = URL.createObjectURL(blob)
           avatarCache.set(fileId, objectUrl)
-          setBlobUrl(objectUrl)
+          setLoadedAvatar({ fileId, blobUrl: objectUrl })
         }
       } catch (err) {
         console.error('Avatar download error:', err)
@@ -50,7 +46,7 @@ export const RemoteAvatar = ({
     return () => {
       isSubscribed = false
     }
-  }, [link])
+  }, [fileId])
 
   return (
     <Avatar className={className}>
@@ -58,6 +54,7 @@ export const RemoteAvatar = ({
         <div className="absolute inset-0 z-10 bg-white rounded-full">
           <img
             src={blobUrl}
+            alt={initial}
             className="w-full h-full object-cover rounded-full"
           />
         </div>
@@ -67,4 +64,4 @@ export const RemoteAvatar = ({
       </AvatarFallback>
     </Avatar>
   )
-}
+})

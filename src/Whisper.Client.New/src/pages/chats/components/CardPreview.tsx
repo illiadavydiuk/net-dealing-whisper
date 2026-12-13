@@ -14,6 +14,7 @@ interface CardPreviewProps {
 export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
   const [isOpen, setIsOpen] = useState(false)
   const [isCopied, setIsCopied] = useState(false)
+  const cardPreviewId = React.useId()
 
   const [coords, setCoords] = useState({ top: 0, left: 0 })
   const bin = cardNumber.replace(/\D/g, '').substring(0, 6)
@@ -41,11 +42,15 @@ export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
   }, [cardQuery.error, cardQuery.isError])
 
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const cardRef = useRef<HTMLDivElement>(null)
+  const cardRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (cardRef.current && !cardRef.current.contains(event.target as Node)) {
+      if (
+        cardRef.current &&
+        event.target instanceof Node &&
+        !cardRef.current.contains(event.target)
+      ) {
         setIsOpen(false)
       }
     }
@@ -82,8 +87,11 @@ export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
   return (
     <span className="inline-block relative">
       <button
+        type="button"
         ref={triggerRef}
         onClick={handleToggle}
+        aria-expanded={isOpen}
+        aria-controls={cardPreviewId}
         className="font-mono text-white inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/30 border border-white/20 backdrop-blur-md hover:bg-black/50 transition-all shadow-sm"
       >
         <CreditCard className="w-3.5 h-3.5 text-[#64B59D]" />
@@ -96,8 +104,10 @@ export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
       {isOpen &&
         (data || error) &&
         createPortal(
-          <div
+          <section
+            id={cardPreviewId}
             ref={cardRef}
+            aria-label="Інформація про картку"
             className="fixed z-[9999] w-72 p-5 rounded-2xl border border-white/40 shadow-2xl backdrop-blur-2xl bg-white/90 text-slate-900 animate-in zoom-in-95 fade-in duration-200"
             style={{
               top: `${coords.top - 20}px`,
@@ -129,7 +139,9 @@ export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
                   </span>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setIsOpen(false)}
+                  aria-label="Закрити інформацію про картку"
                   className="p-1 hover:bg-slate-100 rounded-md text-slate-400"
                 >
                   <X className="w-4 h-4" />
@@ -146,9 +158,13 @@ export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
                   </span>
                 </div>
                 <Button
+                  type="button"
                   onClick={handleCopy}
                   variant="ghost"
                   size="icon"
+                  aria-label={
+                    isCopied ? 'Номер скопійовано' : 'Копіювати номер картки'
+                  }
                   className={`h-8 w-8 rounded-lg ${isCopied ? 'bg-green-100 text-green-600' : 'bg-white text-slate-400 shadow-sm'}`}
                 >
                   {isCopied ? (
@@ -162,8 +178,8 @@ export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
               {error ? (
                 <div className="pt-2 border-t border-slate-100">
                   <p className="text-[10px] leading-relaxed text-slate-400 font-medium">
-                    Дані від Binlist недоступні. Перевірте з'єднання або
-                    спробуйте пізніше.
+                    Data from Binlist is unavailable. Check your connection or
+                    try again later.
                   </p>
                 </div>
               ) : (
@@ -188,7 +204,7 @@ export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
                 </div>
               )}
             </div>
-          </div>,
+          </section>,
           document.body,
         )}
     </span>

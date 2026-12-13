@@ -6,6 +6,10 @@ import type {
   ReactionCreateDto,
 } from '../types/chat'
 import { EncryptionService } from '../../../shared/utils/encryptionService'
+import { isMessageDto } from '../helpers/chatHelper'
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 class ChatSocketService {
   private connection: signalR.HubConnection | null = null
@@ -24,7 +28,6 @@ class ChatSocketService {
 
     try {
       await this.connection.start()
-      console.log('Whisper WebSockets: Connected')
     } catch (err) {
       console.error('Whisper WebSockets Connection Error: ', err)
       throw err
@@ -95,55 +98,90 @@ class ChatSocketService {
     }
   }
 
-  public onMessageNew(callback: (message: any) => void) {
-    this.connection?.on('message-new', async (message: any) => {
-      if (message.ciphertext && message.ciphertext.startsWith('#InitCode')) {
-        console.log('🔑 [Socket] Handshake received for chat:', message.chatId)
-        await EncryptionService.initializeReceiverSide(
-          message.chatId,
-          message.ciphertext,
-        )
+  public onMessageNew(callback: (message: MessageDto) => void) {
+    this.connection?.on('message-new', async (payload: unknown) => {
+      if (!isRecord(payload)) {
+        console.error('Ignoring invalid message-new event payload.')
         return
       }
 
-      callback(message)
+      const { chatId, ciphertext } = payload
+      if (
+        typeof ciphertext === 'string' &&
+        ciphertext.startsWith('#InitCode') &&
+        typeof chatId === 'string'
+      ) {
+        await EncryptionService.initializeReceiverSide(chatId, ciphertext)
+        return
+      }
+
+      if (!isMessageDto(payload)) {
+        console.error('Ignoring malformed message-new event payload.')
+        return
+      }
+
+      callback(payload)
     })
   }
 
   public onMessageEdited(callback: (message: MessageDto) => void) {
-    this.connection?.on('message-edited', async (message: MessageDto) =>
-      callback(message),
-    )
+    this.connection?.on('message-edited', (payload: unknown) => {
+      if (!isMessageDto(payload)) {
+        console.error('Ignoring malformed message-edited event payload.')
+        return
+      }
+
+      callback(payload)
+    })
   }
 
   public onMessageRemoved(callback: (message: MessageDto) => void) {
-    this.connection?.on('message-removed', async (message: MessageDto) =>
-      callback(message),
-    )
+    this.connection?.on('message-removed', (payload: unknown) => {
+      if (!isMessageDto(payload)) {
+        console.error('Ignoring malformed message-removed event payload.')
+        return
+      }
+
+      callback(payload)
+    })
   }
 
   public onMessageRead(callback: (messageId: string) => void) {
-    this.connection?.on('message-read', callback)
+    this.onStringEvent('message-read', callback)
   }
 
   public onMessageDelivered(callback: (messageId: string) => void) {
-    this.connection?.on('message-delivered', callback)
+    this.onStringEvent('message-delivered', callback)
   }
 
   public onTypingStarted(callback: (userId: string) => void) {
-    this.connection?.on('typing-start', callback)
+    this.onStringEvent('typing-start', callback)
   }
 
   public onTypingStopped(callback: (userId: string) => void) {
-    this.connection?.on('typing-stop', callback)
+    this.onStringEvent('typing-stop', callback)
+  }
+
+  private onStringEvent(eventName: string, callback: (value: string) => void) {
+    this.connection?.on(eventName, (payload: unknown) => {
+      if (typeof payload !== 'string') {
+        console.error(`Ignoring malformed ${eventName} event payload.`)
+        return
+      }
+
+      callback(payload)
+    })
   }
 
   public offAll() {
     if (this.connection) {
       this.connection.off('message-new')
+      this.connection.off('message-edited')
+      this.connection.off('message-removed')
       this.connection.off('typing-start')
       this.connection.off('message-read')
       this.connection.off('typing-stop')
+      this.connection.off('message-delivered')
     }
   }
 
@@ -151,7 +189,6 @@ class ChatSocketService {
     if (this.connection) {
       await this.connection.stop()
       this.connection = null
-      console.log('🔌 Whisper WebSockets: Disconnected')
     }
   }
 }

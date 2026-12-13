@@ -1,10 +1,17 @@
-import React from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
 interface MarkdownRendererProps {
   content: string
   isMine: boolean
+}
+
+const withoutMarkdownNode = <Props extends object>(
+  props: Props,
+): Omit<Props, 'node'> => {
+  const elementProps = { ...props }
+  Reflect.deleteProperty(elementProps, 'node')
+  return elementProps
 }
 
 export const MarkdownRenderer = ({
@@ -16,74 +23,82 @@ export const MarkdownRenderer = ({
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          p: ({ node, ...props }) => (
+          p: (props) => (
             <p
               className="leading-relaxed whitespace-pre-wrap inline"
-              {...props}
+              {...withoutMarkdownNode(props)}
             />
           ),
-          strong: ({ node, ...props }) => (
-            <strong className="font-black" {...props} />
+          strong: (props) => (
+            <strong className="font-black" {...withoutMarkdownNode(props)} />
           ),
-          em: ({ node, ...props }) => (
-            <em className="italic opacity-95" {...props} />
+          em: (props) => (
+            <em className="italic opacity-95" {...withoutMarkdownNode(props)} />
           ),
 
-          h1: ({ node, ...props }) => (
+          h1: (props) => (
             <h1
               className={`block text-xl font-black tracking-tight mt-2 mb-1 uppercase ${isMine ? 'text-white' : 'text-[#111]'}`}
-              {...props}
+              {...withoutMarkdownNode(props)}
             />
           ),
-          h2: ({ node, ...props }) => (
+          h2: (props) => (
             <h2
               className={`block text-lg font-extrabold tracking-tight mt-2 mb-1 ${isMine ? 'text-white/95' : 'text-gray-800'}`}
-              {...props}
+              {...withoutMarkdownNode(props)}
             />
           ),
-          h3: ({ node, ...props }) => (
+          h3: (props) => (
             <h3
               className={`block text-base font-bold mt-1.5 mb-0.5 ${isMine ? 'text-white/90' : 'text-gray-700'}`}
-              {...props}
+              {...withoutMarkdownNode(props)}
             />
           ),
 
           // --- Стилізація таблиць ---
-          table: ({ node, ...props }) => (
+          table: (props) => (
             <div className="w-full overflow-x-auto my-3 rounded-xl border border-current/10 shadow-xs max-w-full">
               <table
                 className="w-full text-left border-collapse text-xs font-medium"
-                {...props}
+                {...withoutMarkdownNode(props)}
               />
             </div>
           ),
-          thead: ({ node, ...props }) => (
+          thead: (props) => (
             <thead
               className={`border-b text-xs uppercase font-black tracking-wider ${isMine ? 'bg-white/10 border-white/20' : 'bg-gray-50 border-gray-200'}`}
-              {...props}
+              {...withoutMarkdownNode(props)}
             />
           ),
-          tbody: ({ node, ...props }) => (
-            <tbody className="divide-y divide-current/5" {...props} />
+          tbody: (props) => (
+            <tbody
+              className="divide-y divide-current/5"
+              {...withoutMarkdownNode(props)}
+            />
           ),
-          tr: ({ node, ...props }) => (
-            <tr className="transition-colors hover:bg-current/5" {...props} />
+          tr: (props) => (
+            <tr
+              className="transition-colors hover:bg-current/5"
+              {...withoutMarkdownNode(props)}
+            />
           ),
-          th: ({ node, ...props }) => (
+          th: (props) => (
             <th
               className={`px-4 py-2.5 font-bold border-r last:border-r-0 ${isMine ? 'border-white/10 text-white' : 'border-gray-200 text-gray-700'}`}
-              {...props}
+              {...withoutMarkdownNode(props)}
             />
           ),
-          td: ({ node, ...props }) => (
+          td: (props) => (
             <td
               className={`px-4 py-2 border-r last:border-r-0 ${isMine ? 'border-white/10' : 'border-gray-100'}`}
-              {...props}
+              {...withoutMarkdownNode(props)}
             />
           ),
           // ---------------------------
 
-          code: ({ node, className, children, ...props }) => {
+          code: (properties) => {
+            const { className, children, ...props } =
+              withoutMarkdownNode(properties)
             const isInline = !className
             return isInline ? (
               <code
@@ -102,19 +117,27 @@ export const MarkdownRenderer = ({
               </pre>
             )
           },
-          ul: ({ node, ...props }) => (
-            <ul className="list-disc pl-4 my-1 space-y-0.5" {...props} />
+          ul: (props) => (
+            <ul
+              className="list-disc pl-4 my-1 space-y-0.5"
+              {...withoutMarkdownNode(props)}
+            />
           ),
-          ol: ({ node, ...props }) => (
-            <ol className="list-decimal pl-4 my-1 space-y-0.5" {...props} />
+          ol: (props) => (
+            <ol
+              className="list-decimal pl-4 my-1 space-y-0.5"
+              {...withoutMarkdownNode(props)}
+            />
           ),
-          li: ({ node, ...props }) => <li className="text-sm" {...props} />,
-          a: ({ node, ...props }) => (
+          li: (props) => (
+            <li className="text-sm" {...withoutMarkdownNode(props)} />
+          ),
+          a: (props) => (
             <a
               className={`underline font-bold ${isMine ? 'text-teal-200 hover:text-teal-100' : 'text-blue-600 hover:text-blue-500'}`}
               target="_blank"
               rel="noopener noreferrer"
-              {...props}
+              {...withoutMarkdownNode(props)}
             />
           ),
         }}
