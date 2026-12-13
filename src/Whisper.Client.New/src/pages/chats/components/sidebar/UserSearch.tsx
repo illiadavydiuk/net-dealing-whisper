@@ -75,10 +75,15 @@ export const UserSearch = memo(function UserSearch({
   )
 
   return (
-    <div className="p-4 relative z-40">
+    <search aria-label="Пошук користувачів" className="p-4 relative z-40">
       <div className="relative group">
         <SearchStatusIcon isSearching={userSearchQuery.isFetching} />
+        <label className="sr-only" htmlFor="user-search">
+          Пошук користувачів
+        </label>
         <Input
+          id="user-search"
+          type="search"
           ref={searchInputRef}
           onKeyDown={handleSearch}
           placeholder="Search for a user..."
@@ -87,6 +92,6 @@ export const UserSearch = memo(function UserSearch({
       </div>
 
       <UserSearchResults users={searchResults} onSelect={handleSelectUser} />
-    </div>
+    </search>
   )
 })

@@ -21,7 +21,7 @@ export const ChatList = memo(function ChatList({
 }: ChatListProps) {
   return (
     <ScrollArea className="flex-1 px-2">
-      <div className="space-y-1.5 pb-4">
+      <ul className="list-none space-y-1.5 pb-4">
         {chats.map((chat) => {
           const chatMember = chatMembers
             ? chatMembers[chat.id]?.find(
@@ -39,7 +39,7 @@ export const ChatList = memo(function ChatList({
             />
           )
         })}
-      </div>
+      </ul>
     </ScrollArea>
   )
 })

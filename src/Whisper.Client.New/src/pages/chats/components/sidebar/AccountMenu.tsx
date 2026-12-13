@@ -71,7 +71,7 @@ export const AccountMenu = memo(function AccountMenu({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
-          aria-label="Open account menu"
+          aria-label="Відкрити меню облікового запису"
           className="flex size-8 items-center justify-center rounded-full border-0 bg-transparent p-0 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-0"
         >
           <RemoteAvatar

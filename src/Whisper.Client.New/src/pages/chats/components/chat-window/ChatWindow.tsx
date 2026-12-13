@@ -83,20 +83,29 @@ const ChatWindowContent = memo(function ChatWindowContent({
 
   if (!activeChat.id) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-[#f9fafb] h-full">
+      <section
+        aria-label="Вибраний чат"
+        className="flex-1 flex flex-col items-center justify-center bg-[#f9fafb] h-full"
+      >
         <p className="text-gray-400 text-[10px] tracking-[0.5em] font-black uppercase opacity-50">
           Whisper Secure
         </p>
-      </div>
+      </section>
     )
   }
 
   return (
-    <div className="flex-1 flex flex-col bg-[#f9fafb] h-full overflow-hidden">
-      <div className="h-16 flex-none border-b border-gray-100 flex items-center justify-between px-6 bg-white z-10 shadow-sm">
-        <div
-          className="flex items-center gap-3 cursor-pointer group"
+    <section
+      aria-label={`Чат: ${chatDisplayName}`}
+      className="flex-1 flex flex-col bg-[#f9fafb] h-full overflow-hidden"
+    >
+      <header className="h-16 flex-none border-b border-gray-100 flex items-center justify-between px-6 bg-white z-10 shadow-sm">
+        <Button
+          type="button"
+          variant="ghost"
           onClick={onShowInfo}
+          aria-label={`Відкрити інформацію про чат: ${chatDisplayName}`}
+          className="flex h-auto items-center gap-3 text-left group"
         >
           <RemoteAvatar
             link={partner?.pfpLink || undefined}
@@ -104,9 +113,9 @@ const ChatWindowContent = memo(function ChatWindowContent({
             className="w-10 h-10 border border-gray-100 group-hover:border-[#348F96] transition-all duration-300"
           />
           <div>
-            <span className="text-[#111] font-bold block transition-colors group-hover:text-[#2D6BA3]">
+            <h1 className="text-[#111] font-bold block transition-colors group-hover:text-[#2D6BA3]">
               {chatDisplayName}
-            </span>
+            </h1>
             {isPartnerTyping ? (
               <span className="text-[10px] text-[#348F96] font-black animate-pulse uppercase tracking-widest">
                 Typing...
@@ -117,26 +126,30 @@ const ChatWindowContent = memo(function ChatWindowContent({
               </span>
             )}
           </div>
-        </div>
+        </Button>
         <div>
           <Button
+            type="button"
             variant="ghost"
             size="icon"
             onClick={() => setIsConfirmModalOpen(true)}
+            aria-label="Видалити чат"
             className="text-gray-400 hover:text-[#A32D2D] hover:bg-red-50 rounded-xl transition-all"
           >
             <Trash className="w-5 h-5" />
           </Button>
           <Button
+            type="button"
             variant="ghost"
             size="icon"
             onClick={onShowInfo}
+            aria-label="Відкрити інформацію про чат"
             className="text-gray-400 hover:text-[#2D6BA3] hover:bg-blue-50 rounded-xl transition-all"
           >
             <Info className="w-5 h-5" />
           </Button>
         </div>
-      </div>
+      </header>
 
       <ConfirmModal
         isOpen={isConfirmModalOpen}
@@ -172,7 +185,7 @@ const ChatWindowContent = memo(function ChatWindowContent({
         onSendMessage={onSendMessage}
         onMessageEdit={onMessageEdit}
       />
-    </div>
+    </section>
   )
 })
 

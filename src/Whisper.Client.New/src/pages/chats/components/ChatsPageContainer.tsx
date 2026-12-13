@@ -88,7 +88,12 @@ export default function ChatsPageContainer() {
           activeChatMembers={pageData.activeChatMembers}
         />
       ) : (
-        <p>{/* Select chat to begin chatting */}</p>
+        <section
+          aria-label="Вибір чату"
+          className="flex flex-1 items-center justify-center"
+        >
+          <p>Виберіть чат, щоб почати спілкування</p>
+        </section>
       )}
     </>
   )

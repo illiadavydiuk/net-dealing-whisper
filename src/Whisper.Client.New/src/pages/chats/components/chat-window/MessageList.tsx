@@ -55,7 +55,7 @@ const MessageRow = memo(function MessageRow({
     (!hasAttachments && !plainText?.startsWith('#Init'))
 
   return (
-    <div
+    <li
       className={`${isMine ? 'justify-end' : 'justify-start'} ${
         isReplying
           ? !isMine
@@ -64,7 +64,7 @@ const MessageRow = memo(function MessageRow({
           : ''
       } flex animate-in fade-in slide-in-from-bottom-2 duration-300`}
     >
-      <div
+      <article
         className={`group relative p-4 rounded-2xl max-w-[80%] text-sm shadow-sm ${
           isMine
             ? 'bg-linear-[135deg] from-[#64B59D] via-[#348F96] to-[#2D6BA3] text-white rounded-tr-none font-medium shadow-blue-900/5'
@@ -72,28 +72,34 @@ const MessageRow = memo(function MessageRow({
         }`}
       >
         {isMine ? (
-          <div className="absolute hidden group-hover:inline -top-9 right-0 h-10 pb-2">
+          <div className="absolute hidden group-hover:flex group-focus-within:flex -top-9 right-0 h-10 pb-2">
             <div className="h-full p-[1px] text-black bg-linear-[135deg] from-[#64B59D] via-[#348F96] to-[#2D6BA3] overflow-hidden rounded-md">
               <div className="flex justify-left bg-white rounded-[7px] h-full p-[1.5px]">
                 <Button
+                  type="button"
                   variant="ghost"
                   size="icon"
+                  aria-label="Відповісти на повідомлення"
                   className="h-full w-7 hover:bg-gray-300/50 rounded-sm"
                   onClick={() => onReply(message.id)}
                 >
                   <Reply className="w-5 h-5" />
                 </Button>
                 <Button
+                  type="button"
                   variant="ghost"
                   size="icon"
+                  aria-label="Редагувати повідомлення"
                   className="h-full w-7 hover:bg-gray-300/50 rounded-sm"
                   onClick={() => onEdit(message, plainText ?? '')}
                 >
                   <Edit className="w-5 h-5" />
                 </Button>
                 <Button
+                  type="button"
                   variant="ghost"
                   size="icon"
+                  aria-label="Видалити повідомлення"
                   className="h-full w-7 text-red-800 hover:text-red-800 hover:bg-red-300/30 rounded-sm"
                   onClick={() => onRemove(message.id)}
                 >
@@ -103,12 +109,14 @@ const MessageRow = memo(function MessageRow({
             </div>
           </div>
         ) : (
-          <div className="absolute hidden group-hover:inline -top-9 left-0 h-10 w-16 pr-[31px] pb-2">
+          <div className="absolute hidden group-hover:flex group-focus-within:flex -top-9 left-0 h-10 w-16 pr-[31px] pb-2">
             <div className="h-full p-[1px] text-black bg-gray-300 overflow-hidden rounded-md">
               <div className="flex justify-left bg-white rounded-[7px] h-full p-[1.5px]">
                 <Button
+                  type="button"
                   variant="ghost"
                   size="icon"
+                  aria-label="Відповісти на повідомлення"
                   className="h-full w-7 hover:bg-gray-300/50 rounded-sm"
                   onClick={() => onReply(message.id)}
                 >
@@ -189,8 +197,8 @@ const MessageRow = memo(function MessageRow({
             })}
           </div>
         </div>
-      </div>
-    </div>
+      </article>
+    </li>
   )
 })
 
@@ -242,9 +250,9 @@ export const MessageList = memo(function MessageList({
   }, [messages, isPartnerTyping])
 
   return (
-    <div className="flex-1 min-h-0 relative">
+    <section aria-label="Повідомлення чату" className="flex-1 min-h-0 relative">
       <ScrollArea ref={scrollRef} type="scroll" className="h-full w-full">
-        <div className="p-6 space-y-4 max-w-3xl mx-auto">
+        <ol className="list-none p-6 space-y-4 max-w-3xl mx-auto">
           {messages.map((message) => {
             const parentMessage = message.parentMessageId
               ? messagesById.get(message.parentMessageId)
@@ -275,16 +283,19 @@ export const MessageList = memo(function MessageList({
           })}
 
           {isPartnerTyping && (
-            <div className="flex justify-start animate-in fade-in duration-300">
+            <li
+              aria-label="Співрозмовник набирає повідомлення"
+              className="flex justify-start animate-in fade-in duration-300"
+            >
               <div className="bg-white border border-gray-100 px-4 py-3 rounded-2xl rounded-tl-none flex gap-1.5 items-center shadow-sm">
                 <span className="w-1.5 h-1.5 bg-[#64B59D] rounded-full animate-bounce [animation-delay:-0.3s]" />
                 <span className="w-1.5 h-1.5 bg-[#348F96] rounded-full animate-bounce [animation-delay:-0.15s]" />
                 <span className="w-1.5 h-1.5 bg-[#2D6BA3] rounded-full animate-bounce" />
               </div>
-            </div>
+            </li>
           )}
-        </div>
+        </ol>
       </ScrollArea>
-    </div>
+    </section>
   )
 })

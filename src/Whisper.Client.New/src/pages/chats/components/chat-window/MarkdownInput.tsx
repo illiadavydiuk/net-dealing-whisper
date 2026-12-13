@@ -49,6 +49,7 @@ export const MarkdownInput = forwardRef<
   return (
     <div className="flex-1 flex gap-1 items-end relative min-w-0">
       <TextareaAutosize
+        id="chat-message-input"
         ref={ref}
         defaultValue={defaultValue}
         onChange={(e) => onChange(e.target.value)}
@@ -57,6 +58,8 @@ export const MarkdownInput = forwardRef<
         maxRows={isExpanded ? 12 : 4}
         className="flex-1 resize-none border-none bg-transparent focus:outline-none focus:ring-0 text-[#111] placeholder:text-gray-400 font-medium text-sm py-2 pl-3 pr-10 max-h-56 overflow-y-auto leading-relaxed"
         placeholder={placeholder}
+        aria-label="Повідомлення"
+        name="message"
         disabled={disabled}
       />
 

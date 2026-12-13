@@ -48,6 +48,7 @@ const EmojiCategoryButton = memo(function EmojiCategoryButton({
       type="button"
       variant="ghost"
       aria-pressed={isSelected}
+      aria-label={`Категорія емодзі: ${category}`}
       onClick={() => onSelect(category)}
       className={`shrink-0 ${
         isSelected
@@ -93,13 +94,16 @@ export const EmojiModal = ({
   if (!isOpen) return null
 
   return (
-    <div className="flex w-[524px] flex-wrap bg-white/85 border-2 border-[#338B97]/80 rounded-xl p-1">
+    <section
+      aria-label="Вибір емодзі"
+      className="flex w-[524px] flex-wrap bg-white/85 border-2 border-[#338B97]/80 rounded-xl p-1"
+    >
       <div className="w-full">
         <div className="mb-1 flex items-center">
           <div
             className="flex min-w-0 flex-1 gap-1 overflow-x-auto justify-between"
             role="group"
-            aria-label="Emoji categories"
+            aria-label="Категорії емодзі"
           >
             {categories.map((category) => {
               const Icon = categoryIcons[category] ?? Shapes
@@ -117,9 +121,10 @@ export const EmojiModal = ({
             })}
           </div>
           <Button
+            type="button"
             variant="ghost"
             className="w-8 shrink-0 text-black"
-            aria-label="Close emoji picker"
+            aria-label="Закрити вибір емодзі"
             onClick={() => onSelect('')}
           >
             ✕
@@ -159,9 +164,10 @@ export const EmojiModal = ({
                         key={emoji.character}
                         type="button"
                         onClick={() => onSelect(emoji.character)}
+                        aria-label={`Вибрати емодзі ${emoji.character}`}
                         className="max-w-[32px] min-h-[20px] max-h-[32px] min-h-[20px] justify-center items-center bg-transparent"
                       >
-                        <p className="text-lg">{emoji.character}</p>
+                        <span className="text-lg">{emoji.character}</span>
                       </Button>
                     ))}
                   </div>
@@ -177,6 +183,6 @@ export const EmojiModal = ({
           </ScrollArea.Root>
         )}
       </div>
-    </div>
+    </section>
   )
 }

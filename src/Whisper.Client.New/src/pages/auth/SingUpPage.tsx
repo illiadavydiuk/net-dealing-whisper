@@ -3,11 +3,17 @@ import { SignUp } from './components/SingUp'
 
 const SignUpPage = () => {
   return (
-    <div className="mx-auto w-full max-w-md space-y-8 rounded-3xl border border-gray-100 bg-white p-8 shadow-xl shadow-gray-200/50 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <section
+      aria-labelledby="signup-title"
+      className="mx-auto w-full max-w-md space-y-8 rounded-3xl border border-gray-100 bg-white p-8 shadow-xl shadow-gray-200/50 animate-in fade-in slide-in-from-bottom-4 duration-500"
+    >
       <div className="space-y-2 text-center">
-        <h2 className="text-3xl font-black tracking-tighter text-[#111]">
+        <h1
+          id="signup-title"
+          className="text-3xl font-black tracking-tighter text-[#111]"
+        >
           New Identity
-        </h2>
+        </h1>
         <p className="text-sm font-medium text-gray-600">
           Create keys and join the secure network
         </p>
@@ -34,7 +40,7 @@ const SignUpPage = () => {
         </span>
         <div className="h-[1px] w-8 bg-gray-300 opacity-20" />
       </div>
-    </div>
+    </section>
   )
 }
 

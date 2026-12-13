@@ -3,9 +3,15 @@ import { Login } from './components/Login'
 
 const LoginPage = () => {
   return (
-    <div className="mx-auto w-full max-w-md space-y-8 rounded-3xl border border-gray-100 bg-white p-8 shadow-xl shadow-gray-200/50 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <section
+      aria-labelledby="login-title"
+      className="mx-auto w-full max-w-md space-y-8 rounded-3xl border border-gray-100 bg-white p-8 shadow-xl shadow-gray-200/50 animate-in fade-in slide-in-from-bottom-4 duration-500"
+    >
       <div className="space-y-2 text-center">
-        <h1 className="text-3xl font-black tracking-tighter text-[#111]">
+        <h1
+          id="login-title"
+          className="text-3xl font-black tracking-tighter text-[#111]"
+        >
           Welcome back
         </h1>
         <p className="text-sm font-medium text-gray-500">
@@ -34,7 +40,7 @@ const LoginPage = () => {
         </span>
         <div className="h-[1px] w-8 bg-gray-300 opacity-20" />
       </div>
-    </div>
+    </section>
   )
 }
 

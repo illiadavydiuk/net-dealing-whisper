@@ -67,10 +67,12 @@ const ComposerActions = memo(function ComposerActions({
   return (
     <>
       <Button
+        type="button"
         onClick={() => {
           setIsGifsModalOpen((open) => !open)
           setIsEmojiModalOpen(false)
         }}
+        aria-label="Відкрити вибір GIF"
         variant="ghost"
         size="icon"
         className="text-gray-400 hover:text-[#348F96] rounded-xl transition-colors -mr-2"
@@ -89,10 +91,12 @@ const ComposerActions = memo(function ComposerActions({
         </div>
       </div>
       <Button
+        type="button"
         onClick={() => {
           setIsEmojiModalOpen((open) => !open)
           setIsGifsModalOpen(false)
         }}
+        aria-label="Відкрити вибір емодзі"
         variant="ghost"
         size="icon"
         className="text-gray-400 hover:text-[#348F96] rounded-xl transition-colors"
@@ -137,6 +141,7 @@ const PendingAttachments = memo(function PendingAttachments({
           <button
             type="button"
             onClick={() => onRemove(file.attachmentId)}
+            aria-label={`Видалити вкладення ${file.name || file.Name || 'файл'}`}
             className="p-0.5 hover:bg-red-50 rounded text-gray-400 hover:text-red-500 transition-colors"
           >
             <X className="w-3 h-3" />
@@ -156,12 +161,13 @@ const AttachmentButton = memo(function AttachmentButton({
 }) {
   return (
     <Button
+      type="button"
       onClick={() => !isUploading && inputRef.current?.click()}
       variant="ghost"
       size="icon"
       className="text-gray-400 hover:text-[#348F96] rounded-xl transition-colors"
       disabled={isUploading}
-      aria-label="Add attachment"
+      aria-label="Додати вкладення"
     >
       {isUploading ? (
         <Loader2 className="w-5 h-5 animate-spin text-[#348F96]" />
@@ -174,21 +180,19 @@ const AttachmentButton = memo(function AttachmentButton({
 
 const SendButton = memo(function SendButton({
   disabled,
-  onSend,
   buttonRef,
 }: {
   disabled: boolean
-  onSend: () => void
   buttonRef: RefObject<HTMLButtonElement | null>
 }) {
   return (
     <Button
+      type="submit"
       ref={buttonRef}
-      onClick={onSend}
       disabled={disabled}
       size="icon"
       className="rounded-xl bg-gradient-to-r from-[#64B59D] via-[#348F96] to-[#2D6BA3] hover:opacity-90 disabled:from-gray-200 disabled:to-gray-300 disabled:text-gray-400 text-white w-10 h-10 shadow-md active:scale-95 transition-all duration-300 border-none"
-      aria-label="Send message"
+      aria-label="Надіслати повідомлення"
     >
       <SendHorizonal className="w-5 h-5" />
     </Button>
@@ -483,12 +487,15 @@ export const MessageComposer = memo(
       const clearAttachments = useCallback(() => {
         setPendingAttachments([])
       }, [])
-      const handleSend = useCallback(() => {
-        draftRef.current?.send()
-      }, [])
-
       return (
-        <div className="flex-none p-4 bg-white border-t border-gray-100 flex flex-col gap-2">
+        <form
+          aria-label="Форма надсилання повідомлення"
+          onSubmit={(event) => {
+            event.preventDefault()
+            draftRef.current?.send()
+          }}
+          className="flex-none p-4 bg-white border-t border-gray-100 flex flex-col gap-2"
+        >
           <PendingAttachments
             attachments={pendingAttachments}
             onRemove={handleRemoveAttachment}
@@ -496,17 +503,24 @@ export const MessageComposer = memo(
 
           <div className="max-w-3xl mx-auto w-full flex gap-1 items-center bg-gray-50 p-1.5 rounded-2xl border border-gray-200 focus-within:border-[#348F96]/40 focus-within:ring-4 focus-within:ring-[#348F96]/5 transition-all duration-300">
             <input
+              id="chat-attachments"
               type="file"
               ref={fileInputRef}
               onChange={handleFileChange}
-              className="hidden"
-              style={{ display: 'none' }}
+              className="sr-only"
+              tabIndex={-1}
               multiple
             />
+            <label className="sr-only" htmlFor="chat-attachments">
+              Додати вкладення
+            </label>
             <AttachmentButton
               inputRef={fileInputRef}
               isUploading={isUploading}
             />
+            <label className="sr-only" htmlFor="chat-message-input">
+              Повідомлення
+            </label>
             <ComposerDraft
               ref={draftRef}
               chatIdRef={chatIdRef}
@@ -527,14 +541,13 @@ export const MessageComposer = memo(
             />
             <SendButton
               buttonRef={sendButtonRef}
-              onSend={handleSend}
               disabled={
                 (!canSendTextRef.current && pendingAttachments.length === 0) ||
                 isUploading
               }
             />
           </div>
-        </div>
+        </form>
       )
     },
   ),

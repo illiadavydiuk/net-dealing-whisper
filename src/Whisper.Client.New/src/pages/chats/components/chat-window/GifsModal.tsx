@@ -62,29 +62,36 @@ export const GifsModal = ({
   if (!isOpen) return null
 
   return (
-    <div className="flex w-[524px] flex-wrap bg-white/85 border-2 border-[#338B97]/80 rounded-xl p-1">
+    <section
+      aria-label="Вибір GIF"
+      className="flex w-[524px] flex-wrap bg-white/85 border-2 border-[#338B97]/80 rounded-xl p-1"
+    >
       <div className="w-full">
         <div className="mb-1 flex">
-          <label className="sr-only" htmlFor="gif-search">
-            Search GIFs
-          </label>
-          <Input
-            id="gif-search"
-            defaultValue=""
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
-                e.preventDefault()
-                setVisibleGifCount(20)
-                setSubmittedQuery(e.currentTarget.value)
-              }
-            }}
-            placeholder="Search in Klipy"
-            className="border-[#338B97] m-[2px] mr-1"
-          />
+          <search className="min-w-0 flex-1">
+            <label className="sr-only" htmlFor="gif-search">
+              Пошук GIF
+            </label>
+            <Input
+              id="gif-search"
+              type="search"
+              defaultValue=""
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                  e.preventDefault()
+                  setVisibleGifCount(20)
+                  setSubmittedQuery(e.currentTarget.value)
+                }
+              }}
+              placeholder="Search in Klipy"
+              className="border-[#338B97] m-[2px] mr-1"
+            />
+          </search>
           <Button
+            type="button"
             variant="ghost"
             className="w-8 text-black"
-            aria-label="Close GIF selection"
+            aria-label="Закрити вибір GIF"
             onClick={() => onSelect('')}
           >
             ✕
@@ -116,28 +123,40 @@ export const GifsModal = ({
                   {gifs
                     .slice(0, visibleGifCount)
                     .filter((_, i) => i % 2 === 0)
-                    .map((gif) => (
-                      <img
+                    .map((gif, index) => (
+                      <button
                         key={gif.url}
-                        src={gif.url}
-                        alt="GIF animation"
-                        className="w-full h-auto cursor-pointer mb-1 border-2 border-[#338B97]/80 rounded"
+                        type="button"
+                        aria-label={`Вибрати GIF ${index * 2 + 1}`}
                         onClick={() => onSelect(gif.url)}
-                      />
+                        className="mb-1 block w-full"
+                      >
+                        <img
+                          src={gif.url}
+                          alt=""
+                          className="w-full h-auto border-2 border-[#338B97]/80 rounded"
+                        />
+                      </button>
                     ))}
                 </div>
                 <div className="w-[49.5%]">
                   {gifs
                     .slice(0, visibleGifCount)
                     .filter((_, i) => i % 2 === 1)
-                    .map((gif) => (
-                      <img
+                    .map((gif, index) => (
+                      <button
                         key={gif.url}
-                        src={gif.url}
-                        alt="GIF animation"
-                        className="w-full cursor-pointer mb-1 border-2 border-[#338B97]/80 rounded"
+                        type="button"
+                        aria-label={`Вибрати GIF ${index * 2 + 2}`}
                         onClick={() => onSelect(gif.url)}
-                      />
+                        className="mb-1 block w-full"
+                      >
+                        <img
+                          src={gif.url}
+                          alt=""
+                          className="w-full border-2 border-[#338B97]/80 rounded"
+                        />
+                      </button>
                     ))}
                 </div>
               </div>
@@ -154,6 +173,6 @@ export const GifsModal = ({
           </ScrollArea.Root>
         )}
       </div>
-    </div>
+    </section>
   )
 }

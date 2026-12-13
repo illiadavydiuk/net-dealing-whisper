@@ -19,9 +19,12 @@ const ProtectedRoute = () => {
 
   if (isAuth === null) {
     return (
-      <div className="h-screen w-screen flex items-center justify-center bg-black">
+      <main
+        className="h-screen w-screen flex items-center justify-center bg-black"
+        aria-label="Перевірка авторизації"
+      >
         <Loader2 className="w-8 h-8 text-emerald-500 animate-spin" />
-      </div>
+      </main>
     )
   }
 

@@ -151,9 +151,10 @@ export const SecureAttachment = ({ file, isMine }: SecureAttachmentProps) => {
       <a
         href={blobUrl}
         download={fileName}
+        aria-label={`Завантажити вкладення: ${fileName}`}
         className={`p-1.5 rounded-lg transition-colors ${isMine ? 'hover:bg-white/20 text-white' : 'hover:bg-gray-200 text-slate-500'}`}
       >
-        <Download className="w-3.5 h-3.5" />
+        <Download aria-hidden="true" className="w-3.5 h-3.5" />
       </a>
     </div>
   )
