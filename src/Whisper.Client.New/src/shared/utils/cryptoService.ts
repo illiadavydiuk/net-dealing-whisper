@@ -3,6 +3,11 @@ import { base64 } from '@scure/base'
 import type { KeyPair, SignedKeyPair } from '../types/db'
 
 const P = (1n << 255n) - 19n
+const toArrayBuffer = (bytes: Uint8Array): ArrayBuffer => {
+  const buffer = new ArrayBuffer(bytes.byteLength)
+  new Uint8Array(buffer).set(bytes)
+  return buffer
+}
 
 export const CryptoService = {
   toB64: (bytes: Uint8Array) => base64.encode(bytes),
@@ -21,7 +26,10 @@ export const CryptoService = {
 
   async edPrivToX(privEdB64: string): Promise<string> {
     const privEd = this.fromB64(privEdB64)
-    const hashBuffer = await crypto.subtle.digest('SHA-512', privEd as any)
+    const hashBuffer = await crypto.subtle.digest(
+      'SHA-512',
+      toArrayBuffer(privEd),
+    )
     const hashArray = new Uint8Array(hashBuffer)
     const privX = hashArray.slice(0, 32)
     privX[0] &= 248
@@ -59,7 +67,7 @@ export const CryptoService = {
 
     const cryptoKey = await crypto.subtle.importKey(
       'raw',
-      keyData as any,
+      toArrayBuffer(keyData),
       { name: 'AES-GCM' },
       false,
       ['encrypt'],
@@ -86,7 +94,7 @@ export const CryptoService = {
 
     const cryptoKey = await crypto.subtle.importKey(
       'raw',
-      keyData as any,
+      toArrayBuffer(keyData),
       { name: 'AES-GCM' },
       false,
       ['decrypt'],
@@ -129,15 +137,20 @@ export const CryptoService = {
     })
   },
 
-  calculateDH(privateKeyB64: string, publicKeyB64: string): any {
-    const result = x25519.getSharedSecret(
+  calculateDH(
+    privateKeyB64: string,
+    publicKeyB64: string,
+  ): Uint8Array<ArrayBuffer> {
+    const sharedSecret = x25519.getSharedSecret(
       this.fromB64(privateKeyB64),
       this.fromB64(publicKeyB64),
     )
-    return new Uint8Array(result)
+    const result = new Uint8Array(sharedSecret.byteLength)
+    result.set(sharedSecret)
+    return result
   },
 
-  async deriveMasterKey(dhResults: any[]): Promise<any> {
+  async deriveMasterKey(dhResults: Uint8Array[]): Promise<Uint8Array> {
     const totalLength = dhResults.reduce((acc, val) => acc + val.length, 0)
     const combined = new Uint8Array(totalLength)
     let offset = 0
@@ -145,7 +158,10 @@ export const CryptoService = {
       combined.set(res, offset)
       offset += res.length
     }
-    const hashBuffer = await crypto.subtle.digest('SHA-256', combined as any)
+    const hashBuffer = await crypto.subtle.digest(
+      'SHA-256',
+      toArrayBuffer(combined),
+    )
     return new Uint8Array(hashBuffer)
   },
 }

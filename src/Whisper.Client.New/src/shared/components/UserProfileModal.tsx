@@ -125,9 +125,18 @@ export const UserProfile = ({
     setIsPfpUploading(true)
     try {
       const response = await agent.Media.upload(files[0])
-      const fileData = response.data || response
+      const fileData = response.data
+      let uploadedUrl: string | undefined
 
-      const uploadedUrl = fileData?.url || fileData?.Url
+      if (typeof fileData === 'object' && fileData !== null) {
+        const url = 'url' in fileData ? fileData.url : undefined
+        const pascalCaseUrl = 'Url' in fileData ? fileData.Url : undefined
+        if (typeof url === 'string') {
+          uploadedUrl = url
+        } else if (typeof pascalCaseUrl === 'string') {
+          uploadedUrl = pascalCaseUrl
+        }
+      }
 
       if (uploadedUrl) {
         setUploadedPfpLink(uploadedUrl)

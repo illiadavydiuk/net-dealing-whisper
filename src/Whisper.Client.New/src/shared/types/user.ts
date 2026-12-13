@@ -5,7 +5,7 @@ export interface UserDto {
   pfpLink: string | null
   bio: string | null
   lastSeen: Date
-  activeDeviceId: any[]
+  activeDeviceId: string[]
 }
 
 export interface UpdateUserDto {

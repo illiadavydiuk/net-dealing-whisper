@@ -48,10 +48,7 @@ export const EncryptionService = {
       aliceIdentityPrivX,
       bundle.signedPreKey,
     )
-    const dh2 = CryptoService.calculateDH(
-      ephemeral.privateKey,
-      bobIdentityPubX,
-    )
+    const dh2 = CryptoService.calculateDH(ephemeral.privateKey, bobIdentityPubX)
     const dh3 = CryptoService.calculateDH(
       ephemeral.privateKey,
       bundle.signedPreKey,
@@ -60,13 +57,8 @@ export const EncryptionService = {
       ? CryptoService.calculateDH(ephemeral.privateKey, bundle.oneTimePreKey)
       : new Uint8Array(32).fill(0)
 
-    const masterKey = await CryptoService.deriveMasterKey([
-      dh1,
-      dh2,
-      dh3,
-      dh4,
-    ] as any)
-    const masterKeyB64 = CryptoService.toB64(new Uint8Array(masterKey as any))
+    const masterKey = await CryptoService.deriveMasterKey([dh1, dh2, dh3, dh4])
+    const masterKeyB64 = CryptoService.toB64(masterKey)
 
     const currentAuth = await db.auth.toCollection().first()
     if (currentAuth) {
@@ -81,9 +73,7 @@ export const EncryptionService = {
       await db.auth.put({
         ...currentAuth,
         chats: [
-          ...(currentAuth.chats || []).filter(
-            (c) => c.chatId !== serverChatId,
-          ),
+          ...(currentAuth.chats || []).filter((c) => c.chatId !== serverChatId),
           newSession,
         ],
       })
@@ -126,8 +116,8 @@ export const EncryptionService = {
         dh2,
         dh3,
         dh4,
-      ] as any)
-      const masterKeyB64 = CryptoService.toB64(new Uint8Array(masterKey as any))
+      ])
+      const masterKeyB64 = CryptoService.toB64(masterKey)
 
       const currentAuth = await db.auth.toCollection().first()
       if (currentAuth) {
@@ -151,6 +141,7 @@ export const EncryptionService = {
       }
       return masterKeyB64
     } catch (error) {
+      console.error('Failed to initialize receiver encryption:', error)
       return null
     }
   },

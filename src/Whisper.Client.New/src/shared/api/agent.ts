@@ -5,7 +5,11 @@ import type { UpdateUserDto, UserDto } from '../types/user'
 import type { EmojiDto } from '../../pages/chats/types/emoji'
 import type { BinlistResponseDto } from '../../pages/chats/types/binlist'
 import type { GifResponseDto } from '../../pages/chats/types/gif'
-import type {ChatDto, MessageDto} from '../../pages/chats/types/chat'
+import type {
+  ChatDto,
+  MessageCreateDto,
+  MessageDto,
+} from '../../pages/chats/types/chat'
 import type {
   AuthMessageResponse,
   AuthResponse,
@@ -14,7 +18,8 @@ import type {
   RegisterData,
   ResetPasswordData,
 } from '../../pages/auth/types/auth'
-import type {AdminDashboardData} from "../../pages/admin/types/admin.ts";
+import type { AdminDashboardData } from '../../pages/admin/types/admin.ts'
+import type { KeyBundleDto } from '../types/keys'
 
 const agent = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -99,12 +104,12 @@ const Chats = {
       signal,
     ),
   create: (receiverId: string, name: string) =>
-    requests.post<any>(`/api/v1/Chats/create/${receiverId}`, {
+    requests.post<unknown>(`/api/v1/Chats/create/${receiverId}`, {
       name: name,
       isGroup: false,
     }),
-  sendMessage: (body: any) =>
-    requests.post<any>('/api/v1/Chats/messages', body),
+  sendMessage: (body: MessageCreateDto) =>
+    requests.post<unknown>('/api/v1/Chats/messages', body),
   getMembers: (chatId: string, signal?: AbortSignal) =>
     requests.get<UserDto[]>(`/api/v1/Chats/${chatId}/get-members`, signal),
   remove: (chatId: string) => requests.delete(`/api/v1/Chats/${chatId}`),
@@ -112,7 +117,7 @@ const Chats = {
 
 const Users = {
   search: (username: string, signal?: AbortSignal) =>
-    requests.get<any[]>(
+    requests.get<unknown>(
       `/api/v1/Users/search-user/${encodeURIComponent(username)}`,
       signal,
     ),
@@ -130,13 +135,13 @@ const Users = {
 
 const Keys = {
   getBundle: (deviceId: string) =>
-    requests.get<any>(`/api/v1/Keys/bundle/${deviceId}`),
+    requests.get<KeyBundleDto>(`/api/v1/Keys/bundle/${deviceId}`),
 
   postBundle: (deviceId: string, keys: string[]) =>
     requests.post(`/api/v1/Keys/bundle/${deviceId}`, keys),
 
   getStatus: (deviceId: string) =>
-    requests.get<any>(`/api/v1/Keys/status/${deviceId}`),
+    requests.get<unknown>(`/api/v1/Keys/status/${deviceId}`),
 }
 
 const Emojis = {
@@ -174,7 +179,7 @@ const Media = {
   upload: (file: File) => {
     const formData = new FormData()
     formData.append('file', file)
-    return agent.post<any>('/api/v1/Media/upload', formData)
+    return agent.post<unknown>('/api/v1/Media/upload', formData)
   },
   download: (fileId: string) => {
     return agent
