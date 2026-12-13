@@ -13,6 +13,31 @@ interface UseChatRealtimeOptions {
   getChatSharedKey: (chatId: string) => Promise<string | undefined>
 }
 
+const EMPTY_DECRYPTED_MESSAGES: Record<string, string> = {}
+
+const mergeChatDecryptedMessages = (
+  previous: Record<string, Record<string, string>>,
+  chatId: string,
+  updates: Record<string, string>,
+) => {
+  const currentChatMessages = previous[chatId] ?? EMPTY_DECRYPTED_MESSAGES
+  const changedUpdates = Object.entries(updates).filter(
+    ([messageId, plaintext]) => currentChatMessages[messageId] !== plaintext,
+  )
+
+  if (changedUpdates.length === 0) return previous
+
+  const nextChatMessages = { ...currentChatMessages }
+  for (const [messageId, plaintext] of changedUpdates) {
+    nextChatMessages[messageId] = plaintext
+  }
+
+  return {
+    ...previous,
+    [chatId]: nextChatMessages,
+  }
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -35,8 +60,8 @@ export const useChatRealtime = ({
   getChatSharedKey,
 }: UseChatRealtimeOptions) => {
   const queryClient = useQueryClient()
-  const [decryptedMessages, setDecryptedMessages] = useState<
-    Record<string, string>
+  const [decryptedMessagesByChat, setDecryptedMessagesByChat] = useState<
+    Record<string, Record<string, string>>
   >({})
   const [typingUsers, setTypingUsers] = useState<Set<string>>(new Set())
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
@@ -84,9 +109,46 @@ export const useChatRealtime = ({
         }
       }
 
-      setDecryptedMessages((previous) => ({ ...previous, ...results }))
+      if (Object.keys(results).length > 0) {
+        setDecryptedMessagesByChat((previous) =>
+          mergeChatDecryptedMessages(previous, chatId, results),
+        )
+      }
     },
     [getChatSharedKey],
+  )
+
+  const updateOwnMessageDeliveryStatus = useCallback(
+    (messageId: string, deliveryStatus: string) => {
+      const chatId = selectedChatIdRef.current
+      const userId = currentUserIdRef.current
+      if (!chatId || !userId) return
+
+      queryClient.setQueryData<MessageDto[]>(
+        queryKeys.chats.messages(chatId),
+        (previous) => {
+          if (!previous) return previous
+
+          const currentMessage = previous.find(
+            (message) => message.id === messageId,
+          )
+          if (
+            !currentMessage ||
+            currentMessage.senderId.toLowerCase() !== userId ||
+            currentMessage.deliveryStatus === deliveryStatus ||
+            (deliveryStatus === DeliveryStatus.Delivered &&
+              currentMessage.deliveryStatus === DeliveryStatus.Read)
+          ) {
+            return previous
+          }
+
+          return previous.map((message) =>
+            message.id === messageId ? { ...message, deliveryStatus } : message,
+          )
+        },
+      )
+    },
+    [queryClient],
   )
 
   useEffect(() => {
@@ -117,8 +179,10 @@ export const useChatRealtime = ({
         chatSocketService.onMessageNew(async (message: MessageDto) => {
           try {
             setTypingUsers((previous) => {
+              const senderId = message.senderId.toLowerCase()
+              if (!previous.has(senderId)) return previous
               const next = new Set(previous)
-              next.delete(message.senderId.toLowerCase())
+              next.delete(senderId)
               return next
             })
 
@@ -139,10 +203,11 @@ export const useChatRealtime = ({
                 message.wrappedKey,
                 sharedKey,
               )
-              setDecryptedMessages((previous) => ({
-                ...previous,
-                [message.id]: plaintext,
-              }))
+              setDecryptedMessagesByChat((previous) =>
+                mergeChatDecryptedMessages(previous, message.chatId, {
+                  [message.id]: plaintext,
+                }),
+              )
             }
 
             queryClient.setQueryData<MessageDto[]>(
@@ -171,18 +236,24 @@ export const useChatRealtime = ({
                 message.wrappedKey,
                 sharedKey,
               )
-              setDecryptedMessages((previous) => ({
-                ...previous,
-                [message.id]: plaintext,
-              }))
+              setDecryptedMessagesByChat((previous) =>
+                mergeChatDecryptedMessages(previous, message.chatId, {
+                  [message.id]: plaintext,
+                }),
+              )
             }
 
             queryClient.setQueryData<MessageDto[]>(
               queryKeys.chats.messages(message.chatId),
-              (previous) =>
-                previous?.map((item) =>
+              (previous) => {
+                if (!previous?.some((item) => item.id === message.id)) {
+                  return previous
+                }
+
+                return previous.map((item) =>
                   item.id === message.id ? message : item,
-                ),
+                )
+              },
             )
           } catch (error) {
             console.error('Failed to process edited message:', error)
@@ -190,23 +261,29 @@ export const useChatRealtime = ({
         })
 
         chatSocketService.onMessageRemoved((message) => {
-          setDecryptedMessages((previous) => {
-            const next = { ...previous }
-            delete next[message.id]
-            return next
+          setDecryptedMessagesByChat((previous) => {
+            const chatMessages = previous[message.chatId]
+            if (!chatMessages || !(message.id in chatMessages)) return previous
+            const nextChatMessages = { ...chatMessages }
+            delete nextChatMessages[message.id]
+            return { ...previous, [message.chatId]: nextChatMessages }
           })
           queryClient.setQueryData<MessageDto[]>(
             queryKeys.chats.messages(message.chatId),
-            (previous) => previous?.filter((item) => item.id !== message.id),
+            (previous) =>
+              previous?.some((item) => item.id === message.id)
+                ? previous.filter((item) => item.id !== message.id)
+                : previous,
           )
         })
 
         chatSocketService.onTypingStarted((userId) => {
           const normalizedUserId = userId.toLowerCase()
           if (normalizedUserId !== currentUserIdRef.current) {
-            setTypingUsers((previous) =>
-              new Set(previous).add(normalizedUserId),
-            )
+            setTypingUsers((previous) => {
+              if (previous.has(normalizedUserId)) return previous
+              return new Set(previous).add(normalizedUserId)
+            })
           }
         })
 
@@ -223,33 +300,11 @@ export const useChatRealtime = ({
         })
 
         chatSocketService.onMessageDelivered((messageId) => {
-          const chatId = selectedChatIdRef.current
-          if (!chatId) return
-
-          queryClient.setQueryData<MessageDto[]>(
-            queryKeys.chats.messages(chatId),
-            (previous) =>
-              previous?.map((message) =>
-                message.id === messageId
-                  ? { ...message, deliveryStatus: DeliveryStatus.Delivered }
-                  : message,
-              ),
-          )
+          updateOwnMessageDeliveryStatus(messageId, DeliveryStatus.Delivered)
         })
 
         chatSocketService.onMessageRead((messageId) => {
-          const chatId = selectedChatIdRef.current
-          if (!chatId) return
-
-          queryClient.setQueryData<MessageDto[]>(
-            queryKeys.chats.messages(chatId),
-            (previous) =>
-              previous?.map((message) =>
-                message.id === messageId
-                  ? { ...message, deliveryStatus: DeliveryStatus.Read }
-                  : message,
-              ),
-          )
+          updateOwnMessageDeliveryStatus(messageId, DeliveryStatus.Read)
         })
       } catch (error) {
         console.error('SignalR Error:', error)
@@ -262,7 +317,12 @@ export const useChatRealtime = ({
       isMounted = false
       chatSocketService.offAll()
     }
-  }, [getChatSharedKey, queryClient, refreshChats])
+  }, [
+    getChatSharedKey,
+    queryClient,
+    refreshChats,
+    updateOwnMessageDeliveryStatus,
+  ])
 
   useEffect(() => {
     if (!selectedChatId || !messageHistory) return
@@ -320,5 +380,11 @@ export const useChatRealtime = ({
     selectedChatId,
   ])
 
-  return { currentUserId, decryptedMessages, typingUsers }
+  return {
+    currentUserId,
+    decryptedMessages:
+      (selectedChatId && decryptedMessagesByChat[selectedChatId]) ||
+      EMPTY_DECRYPTED_MESSAGES,
+    typingUsers,
+  }
 }

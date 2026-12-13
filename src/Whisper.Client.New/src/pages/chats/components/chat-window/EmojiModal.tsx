@@ -1,9 +1,9 @@
 import { memo, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import agent from '../../../shared/api/agent'
-import { queryKeys } from '../../../shared/api/queryKeys'
-import { Button } from '../../../shared/components/button'
-import type { EmojiDto } from '../types/emoji'
+import agent from '../../../../shared/api/agent'
+import { queryKeys } from '../../../../shared/api/queryKeys'
+import { Button } from '../../../../shared/components/button'
+import type { EmojiDto } from '../../types/emoji'
 import { ScrollArea } from 'radix-ui'
 import {
   Flag,

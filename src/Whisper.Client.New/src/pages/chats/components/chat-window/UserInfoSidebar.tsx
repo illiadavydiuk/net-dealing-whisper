@@ -1,8 +1,8 @@
-import { Button } from '../../../shared/components/button'
-import { ScrollArea } from '../../../shared/components/scroll-area'
+import { Button } from '../../../../shared/components/button'
+import { ScrollArea } from '../../../../shared/components/scroll-area'
 import { X, Clock, Info } from 'lucide-react'
-import type { UserDto } from '../../../shared/types/user'
-import { RemoteAvatar } from './RemoteAvatar'
+import type { UserDto } from '../../../../shared/types/user'
+import { RemoteAvatar } from '../RemoteAvatar'
 
 interface UserInfoProps {
   user: UserDto

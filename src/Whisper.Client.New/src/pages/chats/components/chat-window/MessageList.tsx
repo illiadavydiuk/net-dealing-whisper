@@ -1,10 +1,10 @@
 import { memo, useEffect, useRef } from 'react'
 import { Check, CheckCheck, Edit, Reply, Send, Trash } from 'lucide-react'
-import { Button } from '../../../shared/components/button'
-import { ScrollArea } from '../../../shared/components/scroll-area'
-import type { UserDto } from '../../../shared/types/user'
-import { normalizeChatAttachment } from '../helpers/chatHelper'
-import { DeliveryStatus, type MessageDto } from '../types/chat'
+import { Button } from '../../../../shared/components/button'
+import { ScrollArea } from '../../../../shared/components/scroll-area'
+import type { UserDto } from '../../../../shared/types/user'
+import { normalizeChatAttachment } from '../../helpers/chatHelper'
+import { DeliveryStatus, type MessageDto } from '../../types/chat'
 import { MarkdownRenderer } from './MarkdownRenderer'
 import { SecureAttachment } from './SecureAttachments'
 
@@ -243,7 +243,7 @@ export const MessageList = memo(function MessageList({
 
   return (
     <div className="flex-1 min-h-0 relative">
-      <ScrollArea ref={scrollRef} className="h-full w-full">
+      <ScrollArea ref={scrollRef} type="scroll" className="h-full w-full">
         <div className="p-6 space-y-4 max-w-3xl mx-auto">
           {messages.map((message) => {
             const parentMessage = message.parentMessageId

@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '../../../shared/api/queryKeys'
-import { ChatSidebar } from './ChatSidebar'
-import { ChatWindow } from './ChatWindow'
+import { ChatSidebar } from './sidebar/ChatSidebar'
+import { ChatWindow } from './chat-window/ChatWindow'
 import { useChatsPageData } from '../hooks/useChatsPageData'
 import { useChatMessageActions } from '../hooks/useChatMessageActions'
 import { useChatRealtime } from '../hooks/useChatRealtime'
@@ -42,10 +42,16 @@ export default function ChatsPageContainer() {
   const handleSelectChat = useCallback(
     (chatId: string) => {
       setSelectedChatId(chatId)
-      queryClient.setQueryData<ChatDto[]>(queryKeys.chats.list(), (previous) =>
-        previous?.map((chat) =>
-          chat.id === chatId ? { ...chat, unreadMessages: 0 } : chat,
-        ),
+      queryClient.setQueryData<ChatDto[]>(
+        queryKeys.chats.list(),
+        (previous) => {
+          const selectedChat = previous?.find((chat) => chat.id === chatId)
+          if (!previous || !selectedChat?.unreadMessages) return previous
+
+          return previous.map((chat) =>
+            chat.id === chatId ? { ...chat, unreadMessages: 0 } : chat,
+          )
+        },
       )
     },
     [queryClient],

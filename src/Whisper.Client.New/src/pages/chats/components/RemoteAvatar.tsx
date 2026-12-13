@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react'
+import { memo, useState, useEffect } from 'react'
 import { Avatar, AvatarFallback } from '../../../shared/components/avatar'
 import agent from '../../../shared/api/agent'
 
 const avatarCache = new Map<string, string>()
 
-export const RemoteAvatar = ({
+export const RemoteAvatar = memo(function RemoteAvatar({
   link,
   initial,
   className,
@@ -12,7 +12,7 @@ export const RemoteAvatar = ({
   link?: string
   initial: string
   className?: string
-}) => {
+}) {
   const [loadedAvatar, setLoadedAvatar] = useState<{
     fileId: string
     blobUrl: string
@@ -64,4 +64,4 @@ export const RemoteAvatar = ({
       </AvatarFallback>
     </Avatar>
   )
-}
+})

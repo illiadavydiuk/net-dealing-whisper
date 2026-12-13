@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useLayoutEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import agent from '../../../shared/api/agent'
 import { db } from '../../../shared/api/db'
@@ -18,6 +18,11 @@ export const useChatMessageActions = ({
   onChatRemoved,
 }: UseChatMessageActionsOptions) => {
   const queryClient = useQueryClient()
+  const selectedChatIdRef = useRef(selectedChatId)
+
+  useLayoutEffect(() => {
+    selectedChatIdRef.current = selectedChatId
+  }, [selectedChatId])
 
   const getChatSharedKey = useCallback(async (chatId: string) => {
     const auth = await db.auth.toCollection().last()
@@ -30,19 +35,22 @@ export const useChatMessageActions = ({
       parentMessageId: string | null,
       attachments: ChatAttachmentDto[] = [],
     ) => {
-      if (!selectedChatId) return
+      const chatId = selectedChatIdRef.current
+      if (!chatId) return
 
       try {
-        const sharedKey = await getChatSharedKey(selectedChatId)
+        const sharedKey = await getChatSharedKey(chatId)
         if (!sharedKey) {
-          alert('This chat is not secure yet. Wait for initialization to finish.')
+          alert(
+            'This chat is not secure yet. Wait for initialization to finish.',
+          )
           return
         }
 
         const { ciphertext, wrappedKey } =
           await EncryptionService.encryptMessage(content, sharedKey)
         const message: MessageCreateDto = {
-          chatId: selectedChatId,
+          chatId,
           ciphertext,
           wrappedKey,
           parentMessageId,
@@ -53,7 +61,7 @@ export const useChatMessageActions = ({
         console.error('Failed to send message:', error)
       }
     },
-    [getChatSharedKey, selectedChatId],
+    [getChatSharedKey],
   )
 
   const editMessage = useCallback(
@@ -62,12 +70,15 @@ export const useChatMessageActions = ({
       content: string,
       attachments: ChatAttachmentDto[] = [],
     ) => {
-      if (!selectedChatId) return
+      const chatId = selectedChatIdRef.current
+      if (!chatId) return
 
       try {
-        const sharedKey = await getChatSharedKey(selectedChatId)
+        const sharedKey = await getChatSharedKey(chatId)
         if (!sharedKey) {
-          alert('This chat is not secure yet. Wait for initialization to finish.')
+          alert(
+            'This chat is not secure yet. Wait for initialization to finish.',
+          )
           return
         }
 
@@ -83,34 +94,28 @@ export const useChatMessageActions = ({
         console.error("Couldn't edit message. Why? \n" + error)
       }
     },
-    [getChatSharedKey, selectedChatId],
+    [getChatSharedKey],
   )
 
-  const removeMessage = useCallback(
-    async (messageId: string) => {
-      if (!selectedChatId) return
+  const removeMessage = useCallback(async (messageId: string) => {
+    if (!selectedChatIdRef.current) return
 
-      try {
-        await chatSocketService.removeMessage(messageId)
-      } catch (error) {
-        console.error("Couldn't remove message. Why? \n" + error)
-      }
-    },
-    [selectedChatId],
-  )
+    try {
+      await chatSocketService.removeMessage(messageId)
+    } catch (error) {
+      console.error("Couldn't remove message. Why? \n" + error)
+    }
+  }, [])
 
-  const markMessageAsRead = useCallback(
-    async (messageId: string) => {
-      if (!selectedChatId) return
+  const markMessageAsRead = useCallback(async (messageId: string) => {
+    if (!selectedChatIdRef.current) return
 
-      try {
-        await chatSocketService.markAsRead(messageId)
-      } catch (error) {
-        console.error("Couldn't mark message read. Why? \n" + error)
-      }
-    },
-    [selectedChatId],
-  )
+    try {
+      await chatSocketService.markAsRead(messageId)
+    } catch (error) {
+      console.error("Couldn't mark message read. Why? \n" + error)
+    }
+  }, [])
 
   const removeChat = useCallback(
     async (chatId: string) => {

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import type { GifDto } from '../types/gif'
-import agent from '../../../shared/api/agent'
-import { queryKeys } from '../../../shared/api/queryKeys'
-import { Button } from '../../../shared/components/button'
-import { Input } from '../../../shared/components/input'
+import type { GifDto } from '../../types/gif'
+import agent from '../../../../shared/api/agent'
+import { queryKeys } from '../../../../shared/api/queryKeys'
+import { Button } from '../../../../shared/components/button'
+import { Input } from '../../../../shared/components/input'
 import { ScrollArea } from 'radix-ui'
 
 export const GifsModal = ({

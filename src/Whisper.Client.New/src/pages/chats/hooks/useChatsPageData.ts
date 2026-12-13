@@ -85,10 +85,7 @@ export const useChatsPageData = (selectedChatId?: string) => {
 
   useEffect(() => {
     if (activeUserQuery.error) {
-      console.error(
-        'Failed to load the active user:',
-        activeUserQuery.error,
-      )
+      console.error('Failed to load the active user:', activeUserQuery.error)
     }
   }, [activeUserQuery.error])
 

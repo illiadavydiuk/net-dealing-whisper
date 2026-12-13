@@ -1,7 +1,7 @@
 import React, { memo, useCallback, useState, forwardRef } from 'react'
 import TextareaAutosize from 'react-textarea-autosize'
 import { Maximize2, Minimize2 } from 'lucide-react'
-import { Button } from '../../../shared/components/button'
+import { Button } from '../../../../shared/components/button'
 
 const ExpansionButton = memo(function ExpansionButton({
   isExpanded,

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Download, FileText, Loader2 } from 'lucide-react'
-import agent from '../../../shared/api/agent'
-import { normalizeChatAttachment } from '../helpers/chatHelper'
-import type { ChatAttachmentInput } from '../types/chat'
+import agent from '../../../../shared/api/agent'
+import { normalizeChatAttachment } from '../../helpers/chatHelper'
+import type { ChatAttachmentInput } from '../../types/chat'
 
 interface SecureAttachmentProps {
   file: ChatAttachmentInput
@@ -78,8 +78,7 @@ export const SecureAttachment = ({ file, isMine }: SecureAttachmentProps) => {
         })
       } catch (error) {
         console.error('Attachment download failed:', error)
-        const message =
-          error instanceof Error ? error.message : 'Unknown error'
+        const message = error instanceof Error ? error.message : 'Unknown error'
         if (isMounted) {
           setLoadedAttachment({
             url: rawUrl,

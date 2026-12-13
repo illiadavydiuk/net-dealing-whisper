@@ -17,17 +17,20 @@ import {
   SquarePlay,
   X,
 } from 'lucide-react'
-import agent from '../../../shared/api/agent'
-import { Button } from '../../../shared/components/button'
-import chatSocketService from '../services/ChatSocketService'
-import { parseUploadedAttachment } from '../helpers/chatHelper'
-import type { ChatAttachmentDto, UploadedChatAttachment } from '../types/chat'
+import agent from '../../../../shared/api/agent'
+import { Button } from '../../../../shared/components/button'
+import chatSocketService from '../../services/ChatSocketService'
+import { parseUploadedAttachment } from '../../helpers/chatHelper'
+import type {
+  ChatAttachmentDto,
+  UploadedChatAttachment,
+} from '../../types/chat'
 import { EmojiModal } from './EmojiModal'
 import { GifsModal } from './GifsModal'
 import { MarkdownInput } from './MarkdownInput'
 
 interface MessageComposerProps {
-  chatId: string
+  chatIdRef: RefObject<string>
   editedMessageId: string | null
   onEditedMessageIdChange: (id: string | null) => void
   replyingMessageId: string | null
@@ -48,6 +51,7 @@ export interface MessageComposerHandle {
   setValue: (value: string) => void
   appendValue: (value: string) => void
   send: () => void
+  stopTyping: () => void
 }
 
 const ComposerActions = memo(function ComposerActions({
@@ -230,7 +234,7 @@ interface ComposerDraftProps extends MessageComposerProps {
 const ComposerDraft = memo(
   forwardRef<MessageComposerHandle, ComposerDraftProps>(function ComposerDraft(
     {
-      chatId,
+      chatIdRef,
       editedMessageId,
       onEditedMessageIdChange,
       replyingMessageId,
@@ -245,6 +249,7 @@ const ComposerDraft = memo(
     ref,
   ) {
     const isLocalTypingRef = useRef(false)
+    const typingChatIdRef = useRef<string | null>(null)
     const messageInputRef = useRef<HTMLTextAreaElement>(null)
     const attachmentsRef = useRef(attachments)
     attachmentsRef.current = attachments
@@ -255,11 +260,13 @@ const ComposerDraft = memo(
         clearTimeout(typingTimeoutRef.current)
         typingTimeoutRef.current = null
       }
-      if (isLocalTypingRef.current) {
-        void chatSocketService.stopTyping(chatId)
+      const typingChatId = typingChatIdRef.current
+      if (isLocalTypingRef.current && typingChatId) {
+        void chatSocketService.stopTyping(typingChatId)
         isLocalTypingRef.current = false
+        typingChatIdRef.current = null
       }
-    }, [chatId])
+    }, [])
 
     const updateTyping = useCallback(
       (value: string) => {
@@ -268,6 +275,7 @@ const ComposerDraft = memo(
           typingTimeoutRef.current = null
         }
 
+        const chatId = chatIdRef.current
         if (!value.trim() && attachmentsRef.current.length === 0) {
           stopTyping()
           return
@@ -276,11 +284,12 @@ const ComposerDraft = memo(
         if (!isLocalTypingRef.current) {
           void chatSocketService.startTyping(chatId)
           isLocalTypingRef.current = true
+          typingChatIdRef.current = chatId
         }
 
         typingTimeoutRef.current = setTimeout(stopTyping, 3_000)
       },
-      [chatId, stopTyping],
+      [chatIdRef, stopTyping],
     )
 
     const updateInputText = useCallback(
@@ -363,8 +372,9 @@ const ComposerDraft = memo(
         setValue: updateInputText,
         appendValue: appendInputText,
         send: handleSend,
+        stopTyping,
       }),
-      [appendInputText, handleSend, updateInputText],
+      [appendInputText, handleSend, stopTyping, updateInputText],
     )
 
     return (
@@ -385,7 +395,7 @@ export const MessageComposer = memo(
   forwardRef<MessageComposerHandle, MessageComposerProps>(
     function MessageComposer(
       {
-        chatId,
+        chatIdRef,
         editedMessageId,
         onEditedMessageIdChange,
         replyingMessageId,
@@ -414,6 +424,7 @@ export const MessageComposer = memo(
           setValue: (value) => draftRef.current?.setValue(value),
           appendValue: (value) => draftRef.current?.appendValue(value),
           send: () => draftRef.current?.send(),
+          stopTyping: () => draftRef.current?.stopTyping(),
         }),
         [],
       )
@@ -498,7 +509,7 @@ export const MessageComposer = memo(
             />
             <ComposerDraft
               ref={draftRef}
-              chatId={chatId}
+              chatIdRef={chatIdRef}
               editedMessageId={editedMessageId}
               onEditedMessageIdChange={onEditedMessageIdChange}
               replyingMessageId={replyingMessageId}

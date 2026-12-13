@@ -1,13 +1,13 @@
-import { memo, useCallback, useRef, useState } from 'react'
+import { memo, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { Info, Trash } from 'lucide-react'
-import { Button } from '../../../shared/components/button'
-import { ConfirmModal } from '../../../shared/components/ConfirmModal'
-import type { UserDto } from '../../../shared/types/user'
-import type { ChatAttachmentDto, ChatDto, MessageDto } from '../types/chat'
+import { Button } from '../../../../shared/components/button'
+import { ConfirmModal } from '../../../../shared/components/ConfirmModal'
+import type { UserDto } from '../../../../shared/types/user'
+import type { ChatAttachmentDto, ChatDto, MessageDto } from '../../types/chat'
 import { MessageComposer } from './MessageComposer'
 import type { MessageComposerHandle } from './MessageComposer'
 import { MessageList } from './MessageList'
-import { RemoteAvatar } from './RemoteAvatar'
+import { RemoteAvatar } from '../RemoteAvatar'
 import { UserInfoSidebar } from './UserInfoSidebar'
 
 interface ChatWindowProps {
@@ -56,6 +56,14 @@ const ChatWindowContent = memo(function ChatWindowContent({
   )
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false)
   const composerRef = useRef<MessageComposerHandle>(null)
+  const composerChatIdRef = useRef(activeChat.id)
+
+  useLayoutEffect(() => {
+    if (composerChatIdRef.current === activeChat.id) return
+
+    composerRef.current?.stopTyping()
+    composerChatIdRef.current = activeChat.id
+  }, [activeChat.id])
 
   const partner = activeChatMembers?.find(
     (member) => member.id !== currentUserId,
@@ -156,7 +164,7 @@ const ChatWindowContent = memo(function ChatWindowContent({
 
       <MessageComposer
         ref={composerRef}
-        chatId={activeChat.id}
+        chatIdRef={composerChatIdRef}
         editedMessageId={editedMessageId}
         onEditedMessageIdChange={setEditedMessageId}
         replyingMessageId={replyingMessageId}
@@ -168,7 +176,7 @@ const ChatWindowContent = memo(function ChatWindowContent({
   )
 })
 
-export const ChatWindow = (props: ChatWindowProps) => {
+export const ChatWindow = memo(function ChatWindow(props: ChatWindowProps) {
   const [infoChatId, setInfoChatId] = useState<string | null>(null)
   const isInfoOpen = infoChatId === props.activeChat.id
   const handleShowInfo = useCallback(
@@ -188,4 +196,4 @@ export const ChatWindow = (props: ChatWindowProps) => {
       )}
     </div>
   )
-}
+})

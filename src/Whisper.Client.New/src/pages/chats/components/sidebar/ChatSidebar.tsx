@@ -1,0 +1,67 @@
+import { memo } from 'react'
+import type { UserDto } from '../../../../shared/types/user'
+import type { ChatDto } from '../../types/chat'
+import { AccountMenu } from './AccountMenu'
+import { ChatList } from './ChatList'
+import { UserSearch } from './UserSearch'
+import { useCreateChat } from '../../hooks/useCreateChat'
+import logo from '/WhisperLogo.ico'
+
+interface ChatSidebarProps {
+  chats: ChatDto[]
+  activeUser: UserDto | undefined
+  onSelectChat: (id: string) => void
+  refreshChats: () => Promise<void>
+  activeChatId: string | undefined
+  chatMembers: Record<string, UserDto[]> | undefined
+}
+
+export const ChatSidebar = memo(function ChatSidebar({
+  chats,
+  activeUser,
+  onSelectChat,
+  refreshChats,
+  activeChatId,
+  chatMembers,
+}: ChatSidebarProps) {
+  const handleCreateChat = useCreateChat(refreshChats)
+
+  return (
+    <div className="w-80 h-full border-r border-gray-200 flex flex-col bg-white relative">
+      <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-white/80 backdrop-blur-md sticky top-0 z-50">
+        <div className="flex items-center gap-2">
+          <img src={logo} alt="Whisper" className="w-8 h-8" />
+          <span className="text-[#111] font-black tracking-tighter text-xl bg-gradient-to-r from-[#64B59D] via-[#348F96] to-[#2D6BA3] bg-clip-text text-transparent">
+            Whisper
+          </span>
+        </div>
+        <AccountMenu activeUser={activeUser} />
+      </div>
+
+      <UserSearch onCreateChat={handleCreateChat} />
+
+      <div className="px-4 mb-2 flex items-center justify-between">
+        <span className="text-[10px] uppercase font-black text-gray-400 tracking-widest px-2">
+          Messages
+        </span>
+      </div>
+
+      <ChatList
+        chats={chats}
+        activeUser={activeUser}
+        activeChatId={activeChatId}
+        chatMembers={chatMembers}
+        onSelectChat={onSelectChat}
+      />
+
+      <div className="p-4 border-t border-gray-100 bg-gray-50/50 flex flex-col items-center gap-1">
+        <div className="flex items-center gap-2">
+          <div className="w-1.5 h-1.5 rounded-full bg-[#64B59D] animate-pulse shadow-[0_0_8px_#64B59D]" />
+          <span className="text-[9px] text-gray-400 font-black uppercase tracking-[0.25em]">
+            SAFE INTERNET IS HERE
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+})
