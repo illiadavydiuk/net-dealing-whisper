@@ -28,13 +28,13 @@ export const ConfirmModal = ({
               className="p-5 bg-[#64B59D] cursor-pointer hover:bg-[#348F96] text-md"
               onClick={() => onSelect(false)}
             >
-              Скасувати
+              Cancel
             </Button>
             <Button
               className={`p-5 bg-[#B54141] cursor-pointer hover:bg-[#A32D2D] text-md`}
               onClick={() => onSelect(true)}
             >
-              Так
+              Yes
             </Button>
           </div>
         </div>

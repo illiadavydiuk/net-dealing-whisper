@@ -1,11 +1,64 @@
-import { useMemo, useState } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import agent from '../../../shared/api/agent'
 import { queryKeys } from '../../../shared/api/queryKeys'
 import { Button } from '../../../shared/components/button'
 import type { EmojiDto } from '../types/emoji'
 import { ScrollArea } from 'radix-ui'
-import { Input } from '../../../shared/components/input'
+import {
+  Flag,
+  Heart,
+  Lightbulb,
+  PawPrint,
+  Plane,
+  Puzzle,
+  Shapes,
+  Smile,
+  Trophy,
+  UsersRound,
+  type LucideIcon,
+} from 'lucide-react'
+
+const categoryIcons: Record<string, LucideIcon> = {
+  'smileys-emotion': Smile,
+  'people-body': UsersRound,
+  component: Puzzle,
+  'animals-nature': PawPrint,
+  'food-drink': Heart,
+  'travel-places': Plane,
+  activities: Trophy,
+  objects: Lightbulb,
+  symbols: Shapes,
+  flags: Flag,
+}
+
+const EmojiCategoryButton = memo(function EmojiCategoryButton({
+  category,
+  icon: Icon,
+  isSelected,
+  onSelect,
+}: {
+  category: string
+  icon: LucideIcon
+  isSelected: boolean
+  onSelect: (category: string) => void
+}) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      aria-pressed={isSelected}
+      onClick={() => onSelect(category)}
+      className={`shrink-0 ${
+        isSelected
+          ? 'bg-[#348F96] text-white hover:bg-[#2D6BA3] hover:text-white'
+          : 'text-[#348F96] hover:text-[#2D6BA3]'
+      }`}
+    >
+      <Icon aria-hidden="true" />
+    </Button>
+  )
+})
 
 export const EmojiModal = ({
   isOpen,
@@ -14,17 +67,10 @@ export const EmojiModal = ({
   isOpen: boolean
   onSelect: (emoji: string) => void
 }) => {
-  const [searchQuery, setSearchQuery] = useState<string>('')
-  const [submittedQuery, setSubmittedQuery] = useState('')
-  const normalizedQuery = submittedQuery.trim()
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const emojiQuery = useQuery({
-    queryKey: normalizedQuery
-      ? queryKeys.emojis.search(normalizedQuery)
-      : queryKeys.emojis.all,
-    queryFn: ({ signal }) =>
-      normalizedQuery
-        ? agent.Emojis.getBySearch(normalizedQuery, signal)
-        : agent.Emojis.getAll(signal),
+    queryKey: queryKeys.emojis.all,
+    queryFn: ({ signal }) => agent.Emojis.getAll(signal),
     enabled: isOpen,
     staleTime: 60 * 60_000,
   })
@@ -37,77 +83,89 @@ export const EmojiModal = ({
     }
     return grouped
   }, [emojiQuery.data])
+  const categories = Object.keys(emojis)
+  const activeCategory =
+    selectedCategory && emojis[selectedCategory]
+      ? selectedCategory
+      : categories[0]
+  const categoryEmojis = activeCategory ? emojis[activeCategory] : []
 
   if (!isOpen) return null
 
   return (
     <div className="flex w-[524px] flex-wrap bg-white/85 border-2 border-[#338B97]/80 rounded-xl p-1">
-      {emojiQuery.isPending ? (
-        <p className="w-full mx-2 my-3 text-left text-xs text-gray-400">
-          Loading emojis...
-        </p>
-      ) : Object.keys(emojis).length == 0 ? (
-        <div className="w-full mx-2 my-3">
-          <h3 className="text-left text-xl font-bold text-black mb-1">
-            Service offline
-          </h3>
-          <p className=" text-left text-xs text-gray-400">
-            Дані від emoji-api недоступні. Перевірте з'єднання або спробуйте
-            пізніше.
-          </p>
-        </div>
-      ) : (
-        <div className="w-full">
-          <div className="mb-1 flex">
-            <Input
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value)
-              }}
-              onKeyDown={(e) => {
-                if (e.key == 'Enter') setSubmittedQuery(searchQuery)
-              }}
-              placeholder="Search..."
-              className="border-[#338B97] m-[2px] mr-1"
-            />
-            <Button
-              variant="ghost"
-              className="w-8 text-black"
-              onClick={() => {
-                onSelect('')
-              }}
-            >
-              ✕
-            </Button>
+      <div className="w-full">
+        <div className="mb-1 flex items-center">
+          <div
+            className="flex min-w-0 flex-1 gap-1 overflow-x-auto justify-between"
+            role="group"
+            aria-label="Emoji categories"
+          >
+            {categories.map((category) => {
+              const Icon = categoryIcons[category] ?? Shapes
+              const isSelected = activeCategory === category
+
+              return (
+                <EmojiCategoryButton
+                  key={category}
+                  category={category}
+                  icon={Icon}
+                  isSelected={isSelected}
+                  onSelect={setSelectedCategory}
+                />
+              )
+            })}
           </div>
+          <Button
+            variant="ghost"
+            className="w-8 shrink-0 text-black"
+            aria-label="Close emoji picker"
+            onClick={() => onSelect('')}
+          >
+            ✕
+          </Button>
+        </div>
+        {emojiQuery.isPending ? (
+          <p className="w-full mx-2 my-3 text-left text-xs text-gray-400">
+            Loading emoji...
+          </p>
+        ) : emojiQuery.isError ? (
+          <div className="w-full mx-2 my-3">
+            <h3 className="text-left text-xl font-bold text-black mb-1">
+              Service unavailable
+            </h3>
+            <p className="text-left text-xs text-gray-400">
+              Data from emoji-api is unavailable. Check your internet connection
+              or try later.
+            </p>
+          </div>
+        ) : categories.length === 0 ? (
+          <p className="w-full mx-2 my-3 text-left text-xs text-gray-400">
+            Emojis are not available.
+          </p>
+        ) : (
           <ScrollArea.Root>
             <ScrollArea.Viewport className="h-80 w-[100%]">
               <div className="flex flex-wrap w-full">
-                {Object.entries(emojis).map(([groupName, emojiList]) => {
-                  return (
-                    <div key={groupName} className="mb-2 h-auto w-full">
-                      <h3 className="text-left text-lg">
-                        {groupName.charAt(0).toUpperCase() +
-                          groupName.slice(1).replace('-', ' ')}
-                      </h3>
-                      <hr className="border-1 border-[#338B97]" />
-                      <div className="flex flex-wrap">
-                        {emojiList.map((emoj) => {
-                          return (
-                            <Button
-                              key={emoj.character}
-                              type="button"
-                              onClick={() => onSelect(emoj.character)}
-                              className="max-w-[32px] min-h-[20px] max-h-[32px] min-h-[20px] justify-center items-center bg-transparent"
-                            >
-                              <p className="text-lg">{emoj.character}</p>
-                            </Button>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  )
-                })}
+                <div className="mb-2 h-auto w-full">
+                  <h3 className="text-left text-lg">
+                    {activeCategory.charAt(0).toUpperCase() +
+                      activeCategory.slice(1).replace('-', ' ')}
+                  </h3>
+                  <hr className="border-1 border-[#338B97]" />
+                  <div className="flex flex-wrap">
+                    {categoryEmojis.map((emoji) => (
+                      <Button
+                        key={emoji.character}
+                        type="button"
+                        onClick={() => onSelect(emoji.character)}
+                        className="max-w-[32px] min-h-[20px] max-h-[32px] min-h-[20px] justify-center items-center bg-transparent"
+                      >
+                        <p className="text-lg">{emoji.character}</p>
+                      </Button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </ScrollArea.Viewport>
             <ScrollArea.Scrollbar
@@ -117,8 +175,8 @@ export const EmojiModal = ({
               <ScrollArea.Thumb />
             </ScrollArea.Scrollbar>
           </ScrollArea.Root>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   )
 }

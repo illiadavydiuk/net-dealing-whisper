@@ -28,7 +28,6 @@ class ChatSocketService {
 
     try {
       await this.connection.start()
-      console.log('Whisper WebSockets: Connected')
     } catch (err) {
       console.error('Whisper WebSockets Connection Error: ', err)
       throw err
@@ -112,7 +111,6 @@ class ChatSocketService {
         ciphertext.startsWith('#InitCode') &&
         typeof chatId === 'string'
       ) {
-        console.log('🔑 [Socket] Handshake received for chat:', chatId)
         await EncryptionService.initializeReceiverSide(chatId, ciphertext)
         return
       }
@@ -191,7 +189,6 @@ class ChatSocketService {
     if (this.connection) {
       await this.connection.stop()
       this.connection = null
-      console.log('🔌 Whisper WebSockets: Disconnected')
     }
   }
 }

@@ -81,6 +81,7 @@ export const ChatWindow = ({
   const [inputText, setInputText] = useState("");
   const [isLocalTyping, setIsLocalTyping] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const readMessageIds = useRef(new Set<string>());
   const [isEmojiModalOpen, setIsEmojiModalOpen] = useState<boolean>(false);
   const [isGifsModalOpen, setIsGifsModalOpen] = useState<boolean>(false);
   const [chatDisplayName, setChatDisplayName] = useState<string>();
@@ -128,6 +129,19 @@ export const ChatWindow = ({
     }, 100);
     return () => clearTimeout(timer);
   }, [messages, isPartnerTyping]); 
+
+  useEffect(() => {
+    for (const message of messages) {
+      if (
+        message.senderId !== currentUserId &&
+        message.deliveryStatus !== DeliveryStatus.Read &&
+        !readMessageIds.current.has(message.id)
+      ) {
+        readMessageIds.current.add(message.id);
+        onMessageRead(message.id);
+      }
+    }
+  }, [messages, currentUserId, onMessageRead]);
 
   const handleSend = () => {
     if (!inputText.trim() && pendingAttachments.length === 0) return;
@@ -283,9 +297,6 @@ return (
 
                 const isTextEmptyOrPlaceholder = !plainText || plainText === "..." || plainText.startsWith("#Init");
                 const shouldRenderTextBubble = !isTextEmptyOrPlaceholder || (!hasAttachments && !plainText?.startsWith("#Init"));
-                if (!isMine && msg.deliveryStatus != DeliveryStatus.Read)
-                  onMessageRead(msg.id);
-
                 return (
                   <div 
                     key={msg.id} 

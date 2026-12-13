@@ -59,7 +59,7 @@ export const useChatRealtime = ({
       const sharedKey = await getChatSharedKey(chatId)
       if (!sharedKey) {
         console.warn(
-          `[Crypto] Немає ключа для чату ${chatId}. Дешифрування неможливе.`,
+          `[Crypto] No key found for chat ${chatId}; decryption is unavailable.`,
         )
         return
       }
@@ -80,7 +80,7 @@ export const useChatRealtime = ({
             sharedKey,
           )
         } catch {
-          results[message.id] = 'Помилка дешифрування'
+          results[message.id] = 'Decryption error'
         }
       }
 
@@ -102,7 +102,7 @@ export const useChatRealtime = ({
           currentUserIdRef.current = userId
           setCurrentUserId(userId)
         } catch (error) {
-          console.error('Помилка парсингу токена', error)
+          console.error('Failed to parse token:', error)
         }
 
         await chatSocketService.startConnection(token)
@@ -158,7 +158,7 @@ export const useChatRealtime = ({
               },
             )
           } catch (error) {
-            console.error('Помилка обробки нового повідомлення:', error)
+            console.error('Failed to process new message:', error)
           }
         })
 
@@ -185,7 +185,7 @@ export const useChatRealtime = ({
                 ),
             )
           } catch (error) {
-            console.error('Помилка обробки зміненого повідомлення:', error)
+            console.error('Failed to process edited message:', error)
           }
         })
 
@@ -211,9 +211,13 @@ export const useChatRealtime = ({
         })
 
         chatSocketService.onTypingStopped((userId) => {
+          const normalizedUserId = userId.toLowerCase()
+          if (normalizedUserId === currentUserIdRef.current) return
+
           setTypingUsers((previous) => {
+            if (!previous.has(normalizedUserId)) return previous
             const next = new Set(previous)
-            next.delete(userId.toLowerCase())
+            next.delete(normalizedUserId)
             return next
           })
         })
@@ -278,9 +282,6 @@ export const useChatRealtime = ({
           if (initMessage) {
             const existingKey = await getChatSharedKey(selectedChatId)
             if (!existingKey) {
-              console.log(
-                '[Crypto] Знайдено InitCode в історії, ключ відсутній. Ініціалізація...',
-              )
               const initialized =
                 await EncryptionService.initializeReceiverSide(
                   selectedChatId,
@@ -306,7 +307,7 @@ export const useChatRealtime = ({
           joinedChatIdRef.current = selectedChatId
         }
       } catch (error) {
-        console.error('Помилка завантаження даних чату:', error)
+        console.error('Failed to load chat data:', error)
       }
     }
 

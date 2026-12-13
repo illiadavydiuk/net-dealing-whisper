@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { GifDto } from '../types/gif'
 import agent from '../../../shared/api/agent'
@@ -14,8 +14,10 @@ export const GifsModal = ({
   isOpen: boolean
   onSelect: (gifLink: string) => void
 }) => {
-  const [searchQuery, setSearchQuery] = useState<string>('')
   const [submittedQuery, setSubmittedQuery] = useState('')
+  const [visibleGifCount, setVisibleGifCount] = useState(20)
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const loadMoreRef = useRef<HTMLDivElement>(null)
   const normalizedQuery = submittedQuery.trim()
   const gifsQuery = useQuery({
     queryKey: normalizedQuery
@@ -33,81 +35,115 @@ export const GifsModal = ({
     ? response.data.data.map((item) => item.file.sm.gif)
     : []
 
+  useEffect(() => {
+    const viewport = viewportRef.current
+    const loadMoreTarget = loadMoreRef.current
+    if (
+      !isOpen ||
+      !viewport ||
+      !loadMoreTarget ||
+      visibleGifCount >= gifs.length
+    ) {
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisibleGifCount((count) => Math.min(count + 20, gifs.length))
+        }
+      },
+      { root: viewport },
+    )
+    observer.observe(loadMoreTarget)
+    return () => observer.disconnect()
+  }, [gifs.length, isOpen, visibleGifCount])
+
   if (!isOpen) return null
 
   return (
     <div className="flex w-[524px] flex-wrap bg-white/85 border-2 border-[#338B97]/80 rounded-xl p-1">
-      {gifsQuery.isPending ? (
-        <p className="w-full mx-2 my-3 text-left text-xs text-gray-400">
-          Loading GIFs...
-        </p>
-      ) : gifs.length === 0 ? (
-        <div className="w-full mx-2 my-3">
-          <h3 className="text-left text-xl font-bold text-black mb-1">
-            Service offline
-          </h3>
-          <p className=" text-left text-xs text-gray-400">
-            Дані від api.klipy.com недоступні. Перевірте з'єднання або спробуйте
-            пізніше.
-          </p>
+      <div className="w-full">
+        <div className="mb-1 flex">
+          <label className="sr-only" htmlFor="gif-search">
+            Search GIFs
+          </label>
+          <Input
+            id="gif-search"
+            defaultValue=""
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                e.preventDefault()
+                setVisibleGifCount(20)
+                setSubmittedQuery(e.currentTarget.value)
+              }
+            }}
+            placeholder="Search in Klipy"
+            className="border-[#338B97] m-[2px] mr-1"
+          />
+          <Button
+            variant="ghost"
+            className="w-8 text-black"
+            aria-label="Close GIF selection"
+            onClick={() => onSelect('')}
+          >
+            ✕
+          </Button>
         </div>
-      ) : (
-        <div className="w-full">
-          <div className="mb-1 flex">
-            <Input
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value)
-              }}
-              onKeyDown={(e) => {
-                if (e.key == 'Enter') setSubmittedQuery(searchQuery)
-              }}
-              placeholder="Search..."
-              className="border-[#338B97] m-[2px] mr-1"
-            />
-            <Button
-              variant="ghost"
-              className="w-8 text-black"
-              onClick={() => {
-                onSelect('')
-              }}
-            >
-              ✕
-            </Button>
+        {gifsQuery.isPending ? (
+          <p className="w-full mx-2 my-3 text-left text-xs text-gray-400">
+            Loading GIFs...
+          </p>
+        ) : gifsQuery.isError || !response?.result ? (
+          <div className="w-full mx-2 my-3">
+            <h3 className="text-left text-xl font-bold text-black mb-1">
+              Service unavailable
+            </h3>
+            <p className="text-left text-xs text-gray-400">
+              Data from api.klipy.com is unavailable. Check your connection or
+              try again later.
+            </p>
           </div>
+        ) : gifs.length === 0 ? (
+          <p className="w-full mx-2 my-3 text-left text-xs text-gray-400">
+            No GIFs found.
+          </p>
+        ) : (
           <ScrollArea.Root>
-            <ScrollArea.Viewport className="h-80 w-[100%]">
+            <ScrollArea.Viewport ref={viewportRef} className="h-80 w-[100%]">
               <div className="flex w-full justify-between">
                 <div className="w-[49.5%]">
                   {gifs
-                    .filter((_, i) => i % 2 == 0)
-                    .map((gif) => {
-                      return (
-                        <img
-                          key={gif.url}
-                          src={gif.url}
-                          alt={gif.url}
-                          className="w-full h-auto cursor-pointer mb-1 border-2 border-[#338B97]/80 rounded"
-                          onClick={() => onSelect(gif.url)}
-                        />
-                      )
-                    })}
+                    .slice(0, visibleGifCount)
+                    .filter((_, i) => i % 2 === 0)
+                    .map((gif) => (
+                      <img
+                        key={gif.url}
+                        src={gif.url}
+                        alt="GIF animation"
+                        className="w-full h-auto cursor-pointer mb-1 border-2 border-[#338B97]/80 rounded"
+                        onClick={() => onSelect(gif.url)}
+                      />
+                    ))}
                 </div>
                 <div className="w-[49.5%]">
                   {gifs
+                    .slice(0, visibleGifCount)
                     .filter((_, i) => i % 2 === 1)
-                    .map((gif) => {
-                      return (
-                        <img
-                          key={gif.url}
-                          src={gif.url}
-                          className="w-full cursor-pointer mb-1 border-2 border-[#338B97]/80 rounded"
-                          onClick={() => onSelect(gif.url)}
-                        />
-                      )
-                    })}
+                    .map((gif) => (
+                      <img
+                        key={gif.url}
+                        src={gif.url}
+                        alt="GIF animation"
+                        className="w-full cursor-pointer mb-1 border-2 border-[#338B97]/80 rounded"
+                        onClick={() => onSelect(gif.url)}
+                      />
+                    ))}
                 </div>
               </div>
+              {visibleGifCount < gifs.length && (
+                <div ref={loadMoreRef} className="h-px w-full" aria-hidden />
+              )}
             </ScrollArea.Viewport>
             <ScrollArea.Scrollbar
               className="ScrollAreaScrollbar"
@@ -116,8 +152,8 @@ export const GifsModal = ({
               <ScrollArea.Thumb />
             </ScrollArea.Scrollbar>
           </ScrollArea.Root>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   )
 }

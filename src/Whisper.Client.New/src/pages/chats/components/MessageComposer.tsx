@@ -1,5 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
-import type { ChangeEvent, KeyboardEvent } from 'react'
+import {
+  forwardRef,
+  memo,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react'
+import type { ChangeEvent, KeyboardEvent, RefObject } from 'react'
 import {
   FileText,
   Loader2,
@@ -20,8 +28,6 @@ import { MarkdownInput } from './MarkdownInput'
 
 interface MessageComposerProps {
   chatId: string
-  inputText: string
-  onInputTextChange: (value: string) => void
   editedMessageId: string | null
   onEditedMessageIdChange: (id: string | null) => void
   replyingMessageId: string | null
@@ -37,6 +43,153 @@ interface MessageComposerProps {
     attachments?: ChatAttachmentDto[],
   ) => void | Promise<void>
 }
+
+export interface MessageComposerHandle {
+  setValue: (value: string) => void
+  appendValue: (value: string) => void
+  send: () => void
+}
+
+const ComposerActions = memo(function ComposerActions({
+  onAddEmoji,
+  onSendGif,
+}: {
+  onAddEmoji: (emoji: string) => void
+  onSendGif: (gifLink: string) => void
+}) {
+  const [isEmojiModalOpen, setIsEmojiModalOpen] = useState(false)
+  const [isGifsModalOpen, setIsGifsModalOpen] = useState(false)
+
+  return (
+    <>
+      <Button
+        onClick={() => {
+          setIsGifsModalOpen((open) => !open)
+          setIsEmojiModalOpen(false)
+        }}
+        variant="ghost"
+        size="icon"
+        className="text-gray-400 hover:text-[#348F96] rounded-xl transition-colors -mr-2"
+      >
+        <SquarePlay className="w-5 h-5" />
+      </Button>
+      <div className="relative">
+        <div className="absolute bottom-10 -left-[448px]">
+          <GifsModal
+            isOpen={isGifsModalOpen}
+            onSelect={(gifLink) => {
+              setIsGifsModalOpen(false)
+              onSendGif(gifLink)
+            }}
+          />
+        </div>
+      </div>
+      <Button
+        onClick={() => {
+          setIsEmojiModalOpen((open) => !open)
+          setIsGifsModalOpen(false)
+        }}
+        variant="ghost"
+        size="icon"
+        className="text-gray-400 hover:text-[#348F96] rounded-xl transition-colors"
+      >
+        <Smile className="w-5 h-5" />
+      </Button>
+      <div className="relative">
+        <div className="absolute bottom-10 -left-[448px]">
+          <EmojiModal
+            isOpen={isEmojiModalOpen}
+            onSelect={(emoji) => {
+              setIsEmojiModalOpen(false)
+              if (emoji) onAddEmoji(emoji)
+            }}
+          />
+        </div>
+      </div>
+    </>
+  )
+})
+
+const PendingAttachments = memo(function PendingAttachments({
+  attachments,
+  onRemove,
+}: {
+  attachments: UploadedChatAttachment[]
+  onRemove: (attachmentId: string) => void
+}) {
+  if (attachments.length === 0) return null
+
+  return (
+    <div className="max-w-3xl mx-auto w-full flex flex-wrap gap-2 p-2 bg-gray-50 rounded-xl border border-gray-200 max-h-24 overflow-y-auto">
+      {attachments.map((file) => (
+        <div
+          key={file.attachmentId}
+          className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-slate-200 text-gray-700 rounded-lg text-xs font-bold shadow-sm"
+        >
+          <FileText className="w-3.5 h-3.5 text-[#348F96]" />
+          <span className="truncate max-w-[120px]">
+            {file.name || file.Name || 'File'}
+          </span>
+          <button
+            type="button"
+            onClick={() => onRemove(file.attachmentId)}
+            className="p-0.5 hover:bg-red-50 rounded text-gray-400 hover:text-red-500 transition-colors"
+          >
+            <X className="w-3 h-3" />
+          </button>
+        </div>
+      ))}
+    </div>
+  )
+})
+
+const AttachmentButton = memo(function AttachmentButton({
+  inputRef,
+  isUploading,
+}: {
+  inputRef: React.RefObject<HTMLInputElement | null>
+  isUploading: boolean
+}) {
+  return (
+    <Button
+      onClick={() => !isUploading && inputRef.current?.click()}
+      variant="ghost"
+      size="icon"
+      className="text-gray-400 hover:text-[#348F96] rounded-xl transition-colors"
+      disabled={isUploading}
+      aria-label="Add attachment"
+    >
+      {isUploading ? (
+        <Loader2 className="w-5 h-5 animate-spin text-[#348F96]" />
+      ) : (
+        <Paperclip className="w-5 h-5" />
+      )}
+    </Button>
+  )
+})
+
+const SendButton = memo(function SendButton({
+  disabled,
+  onSend,
+  buttonRef,
+}: {
+  disabled: boolean
+  onSend: () => void
+  buttonRef: RefObject<HTMLButtonElement | null>
+}) {
+  return (
+    <Button
+      ref={buttonRef}
+      onClick={onSend}
+      disabled={disabled}
+      size="icon"
+      className="rounded-xl bg-gradient-to-r from-[#64B59D] via-[#348F96] to-[#2D6BA3] hover:opacity-90 disabled:from-gray-200 disabled:to-gray-300 disabled:text-gray-400 text-white w-10 h-10 shadow-md active:scale-95 transition-all duration-300 border-none"
+      aria-label="Send message"
+    >
+      <SendHorizonal className="w-5 h-5" />
+    </Button>
+  )
+})
 
 const mapAttachmentsForSignalR = (
   attachments: ChatAttachmentDto[],
@@ -67,228 +220,311 @@ const mapAttachmentsForSignalR = (
     }
   })
 
-export const MessageComposer = ({
-  chatId,
-  inputText,
-  onInputTextChange,
-  editedMessageId,
-  onEditedMessageIdChange,
-  replyingMessageId,
-  onReplyingMessageIdChange,
-  onSendMessage,
-  onMessageEdit,
-}: MessageComposerProps) => {
-  const [isEmojiModalOpen, setIsEmojiModalOpen] = useState(false)
-  const [isGifsModalOpen, setIsGifsModalOpen] = useState(false)
-  const [pendingAttachments, setPendingAttachments] = useState<
-    UploadedChatAttachment[]
-  >([])
-  const [isUploading, setIsUploading] = useState(false)
-  const isLocalTypingRef = useRef(false)
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const messageInputRef = useRef<HTMLTextAreaElement>(null)
+interface ComposerDraftProps extends MessageComposerProps {
+  attachments: UploadedChatAttachment[]
+  clearAttachments: () => void
+  isUploading: boolean
+  onDraftAvailabilityChange: (canSend: boolean) => void
+}
 
-  useEffect(() => {
-    if (replyingMessageId) messageInputRef.current?.focus()
-  }, [replyingMessageId])
+const ComposerDraft = memo(
+  forwardRef<MessageComposerHandle, ComposerDraftProps>(function ComposerDraft(
+    {
+      chatId,
+      editedMessageId,
+      onEditedMessageIdChange,
+      replyingMessageId,
+      onReplyingMessageIdChange,
+      onSendMessage,
+      onMessageEdit,
+      attachments,
+      clearAttachments,
+      isUploading,
+      onDraftAvailabilityChange,
+    },
+    ref,
+  ) {
+    const isLocalTypingRef = useRef(false)
+    const messageInputRef = useRef<HTMLTextAreaElement>(null)
+    const attachmentsRef = useRef(attachments)
+    attachmentsRef.current = attachments
+    const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  useEffect(() => {
-    if (!inputText.trim() && pendingAttachments.length === 0) {
+    const stopTyping = useCallback(() => {
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current)
+        typingTimeoutRef.current = null
+      }
       if (isLocalTypingRef.current) {
         void chatSocketService.stopTyping(chatId)
         isLocalTypingRef.current = false
       }
-      return
-    }
+    }, [chatId])
 
-    if (!isLocalTypingRef.current) {
-      void chatSocketService.startTyping(chatId)
-      isLocalTypingRef.current = true
-    }
+    const updateTyping = useCallback(
+      (value: string) => {
+        if (typingTimeoutRef.current) {
+          clearTimeout(typingTimeoutRef.current)
+          typingTimeoutRef.current = null
+        }
 
-    const timeout = setTimeout(() => {
-      void chatSocketService.stopTyping(chatId)
-      isLocalTypingRef.current = false
-    }, 3_000)
+        if (!value.trim() && attachmentsRef.current.length === 0) {
+          stopTyping()
+          return
+        }
 
-    return () => clearTimeout(timeout)
-  }, [chatId, inputText, pendingAttachments])
+        if (!isLocalTypingRef.current) {
+          void chatSocketService.startTyping(chatId)
+          isLocalTypingRef.current = true
+        }
 
-  const handleSend = () => {
-    if (!inputText.trim() && pendingAttachments.length === 0) return
+        typingTimeoutRef.current = setTimeout(stopTyping, 3_000)
+      },
+      [chatId, stopTyping],
+    )
 
-    const attachments = mapAttachmentsForSignalR(pendingAttachments)
-    if (editedMessageId) {
-      void onMessageEdit(editedMessageId, inputText.trim(), attachments)
-      onEditedMessageIdChange(null)
-      onInputTextChange('')
-      return
-    }
+    const updateInputText = useCallback(
+      (value: string) => {
+        if (messageInputRef.current) messageInputRef.current.value = value
+        onDraftAvailabilityChange(Boolean(value.trim()))
+        updateTyping(value)
+      },
+      [onDraftAvailabilityChange, updateTyping],
+    )
 
-    void onSendMessage(inputText.trim(), replyingMessageId, attachments)
-    onReplyingMessageIdChange(null)
-    onInputTextChange('')
-    setPendingAttachments([])
-    void chatSocketService.stopTyping(chatId)
-    isLocalTypingRef.current = false
-  }
+    const appendInputText = useCallback(
+      (value: string) =>
+        updateInputText((messageInputRef.current?.value ?? '') + value),
+      [updateInputText],
+    )
 
-  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const files = event.target.files
-    if (!files || files.length === 0) return
+    useEffect(() => {
+      if (replyingMessageId) messageInputRef.current?.focus()
+    }, [replyingMessageId])
 
-    setIsUploading(true)
-    try {
-      const uploadedFiles: UploadedChatAttachment[] = []
-      for (const file of Array.from(files)) {
-        const response: unknown = await agent.Media.upload(file)
-        uploadedFiles.push(parseUploadedAttachment(response))
+    useEffect(() => {
+      updateTyping(messageInputRef.current?.value ?? '')
+      return () => {
+        if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current)
       }
-      setPendingAttachments((previous) => [...previous, ...uploadedFiles])
-      if (fileInputRef.current) fileInputRef.current.value = ''
-    } catch (error) {
-      console.error('Помилка завантаження файлу:', error)
-      alert('Не вдалося завантажити медіа файл.')
-    } finally {
-      setIsUploading(false)
-    }
-  }
+    }, [attachments.length, updateTyping])
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault()
-      handleSend()
-    } else if (event.key === 'Escape') {
-      event.preventDefault()
+    const handleSend = useCallback(() => {
+      const text = messageInputRef.current?.value ?? ''
+      const attachmentsToSend = attachmentsRef.current
+      if (!text.trim() && attachmentsToSend.length === 0) return
+
+      const normalizedAttachments = mapAttachmentsForSignalR(attachmentsToSend)
+      if (editedMessageId) {
+        void onMessageEdit(editedMessageId, text.trim(), normalizedAttachments)
+        onEditedMessageIdChange(null)
+        updateInputText('')
+        return
+      }
+
+      void onSendMessage(text.trim(), replyingMessageId, normalizedAttachments)
       onReplyingMessageIdChange(null)
-      onEditedMessageIdChange(null)
-      onInputTextChange('')
-    }
-  }
+      updateInputText('')
+      clearAttachments()
+    }, [
+      clearAttachments,
+      editedMessageId,
+      onMessageEdit,
+      onEditedMessageIdChange,
+      onReplyingMessageIdChange,
+      onSendMessage,
+      replyingMessageId,
+      updateInputText,
+    ])
 
-  return (
-    <div className="flex-none p-4 bg-white border-t border-gray-100 flex flex-col gap-2">
-      {pendingAttachments.length > 0 && (
-        <div className="max-w-3xl mx-auto w-full flex flex-wrap gap-2 p-2 bg-gray-50 rounded-xl border border-gray-200 max-h-24 overflow-y-auto">
-          {pendingAttachments.map((file) => (
-            <div
-              key={file.attachmentId}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-slate-200 text-gray-700 rounded-lg text-xs font-bold shadow-sm"
-            >
-              <FileText className="w-3.5 h-3.5 text-[#348F96]" />
-              <span className="truncate max-w-[120px]">
-                {file.name || file.Name || 'Файл'}
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  setPendingAttachments((previous) =>
-                    previous.filter(
-                      (attachment) =>
-                        attachment.attachmentId !== file.attachmentId,
-                    ),
-                  )
-                }
-                className="p-0.5 hover:bg-red-50 rounded text-gray-400 hover:text-red-500 transition-colors"
-              >
-                <X className="w-3 h-3" />
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+    const handleKeyDown = useCallback(
+      (event: KeyboardEvent<HTMLTextAreaElement>) => {
+        if (event.key === 'Enter' && !event.shiftKey) {
+          event.preventDefault()
+          handleSend()
+        } else if (event.key === 'Escape') {
+          event.preventDefault()
+          onReplyingMessageIdChange(null)
+          onEditedMessageIdChange(null)
+          updateInputText('')
+        }
+      },
+      [
+        handleSend,
+        onEditedMessageIdChange,
+        onReplyingMessageIdChange,
+        updateInputText,
+      ],
+    )
 
-      <div className="max-w-3xl mx-auto w-full flex gap-1 items-center bg-gray-50 p-1.5 rounded-2xl border border-gray-200 focus-within:border-[#348F96]/40 focus-within:ring-4 focus-within:ring-[#348F96]/5 transition-all duration-300">
-        <input
-          type="file"
-          ref={fileInputRef}
-          onChange={handleFileChange}
-          className="hidden"
-          style={{ display: 'none' }}
-          multiple
-        />
-        <Button
-          onClick={() => !isUploading && fileInputRef.current?.click()}
-          variant="ghost"
-          size="icon"
-          className="text-gray-400 hover:text-[#348F96] rounded-xl transition-colors"
-          disabled={isUploading}
-        >
-          {isUploading ? (
-            <Loader2 className="w-5 h-5 animate-spin text-[#348F96]" />
-          ) : (
-            <Paperclip className="w-5 h-5" />
-          )}
-        </Button>
-        <MarkdownInput
-          ref={messageInputRef}
-          value={inputText}
-          onChange={onInputTextChange}
-          onKeyDown={handleKeyDown}
-          placeholder={
-            isUploading ? 'Медіа завантажується...' : 'Напишіть повідомлення...'
+    useImperativeHandle(
+      ref,
+      () => ({
+        setValue: updateInputText,
+        appendValue: appendInputText,
+        send: handleSend,
+      }),
+      [appendInputText, handleSend, updateInputText],
+    )
+
+    return (
+      <MarkdownInput
+        ref={messageInputRef}
+        onChange={updateInputText}
+        onKeyDown={handleKeyDown}
+        placeholder={
+          isUploading ? 'Media is uploading...' : 'Write a message...'
+        }
+        disabled={isUploading}
+      />
+    )
+  }),
+)
+
+export const MessageComposer = memo(
+  forwardRef<MessageComposerHandle, MessageComposerProps>(
+    function MessageComposer(
+      {
+        chatId,
+        editedMessageId,
+        onEditedMessageIdChange,
+        replyingMessageId,
+        onReplyingMessageIdChange,
+        onSendMessage,
+        onMessageEdit,
+      },
+      ref,
+    ) {
+      const [pendingAttachments, setPendingAttachments] = useState<
+        UploadedChatAttachment[]
+      >([])
+      const [isUploading, setIsUploading] = useState(false)
+      const canSendTextRef = useRef(false)
+      const pendingAttachmentsRef = useRef(pendingAttachments)
+      const isUploadingRef = useRef(isUploading)
+      const sendButtonRef = useRef<HTMLButtonElement>(null)
+      const fileInputRef = useRef<HTMLInputElement>(null)
+      const draftRef = useRef<MessageComposerHandle>(null)
+      pendingAttachmentsRef.current = pendingAttachments
+      isUploadingRef.current = isUploading
+
+      useImperativeHandle(
+        ref,
+        () => ({
+          setValue: (value) => draftRef.current?.setValue(value),
+          appendValue: (value) => draftRef.current?.appendValue(value),
+          send: () => draftRef.current?.send(),
+        }),
+        [],
+      )
+
+      const handleDraftAvailabilityChange = useCallback((canSend: boolean) => {
+        if (canSendTextRef.current === canSend) return
+        canSendTextRef.current = canSend
+        if (sendButtonRef.current) {
+          sendButtonRef.current.disabled =
+            (!canSend && pendingAttachmentsRef.current.length === 0) ||
+            isUploadingRef.current
+        }
+      }, [])
+
+      const handleFileChange = useCallback(
+        async (event: ChangeEvent<HTMLInputElement>) => {
+          const files = event.target.files
+          if (!files || files.length === 0) return
+
+          setIsUploading(true)
+          try {
+            const uploadedFiles: UploadedChatAttachment[] = []
+            for (const file of Array.from(files)) {
+              const response: unknown = await agent.Media.upload(file)
+              uploadedFiles.push(parseUploadedAttachment(response))
+            }
+            setPendingAttachments((previous) => [...previous, ...uploadedFiles])
+            if (fileInputRef.current) fileInputRef.current.value = ''
+          } catch (error) {
+            console.error('File upload failed:', error)
+            alert('Could not upload the media file.')
+          } finally {
+            setIsUploading(false)
           }
-          disabled={isUploading}
-        />
-        <Button
-          onClick={() => {
-            setIsGifsModalOpen(!isGifsModalOpen)
-            setIsEmojiModalOpen(false)
-          }}
-          variant="ghost"
-          size="icon"
-          className="text-gray-400 hover:text-[#348F96] rounded-xl transition-colors -mr-2"
-        >
-          <SquarePlay className="w-5 h-5" />
-        </Button>
-        <div className="relative">
-          <div className="absolute bottom-10 -left-[448px]">
-            <GifsModal
-              isOpen={isGifsModalOpen}
-              onSelect={(gifLink) => {
-                setIsGifsModalOpen(false)
-                if (gifLink.length !== 0 && gifLink.endsWith('.gif')) {
-                  void onSendMessage(gifLink, null)
-                }
-                handleSend()
-              }}
+        },
+        [],
+      )
+
+      const handleAddEmoji = useCallback(
+        (emoji: string) => draftRef.current?.appendValue(emoji),
+        [],
+      )
+      const handleSendGif = useCallback(
+        (gifLink: string) => {
+          if (gifLink) void onSendMessage(gifLink, null)
+        },
+        [onSendMessage],
+      )
+      const handleRemoveAttachment = useCallback((attachmentId: string) => {
+        setPendingAttachments((previous) =>
+          previous.filter(
+            (attachment) => attachment.attachmentId !== attachmentId,
+          ),
+        )
+      }, [])
+      const clearAttachments = useCallback(() => {
+        setPendingAttachments([])
+      }, [])
+      const handleSend = useCallback(() => {
+        draftRef.current?.send()
+      }, [])
+
+      return (
+        <div className="flex-none p-4 bg-white border-t border-gray-100 flex flex-col gap-2">
+          <PendingAttachments
+            attachments={pendingAttachments}
+            onRemove={handleRemoveAttachment}
+          />
+
+          <div className="max-w-3xl mx-auto w-full flex gap-1 items-center bg-gray-50 p-1.5 rounded-2xl border border-gray-200 focus-within:border-[#348F96]/40 focus-within:ring-4 focus-within:ring-[#348F96]/5 transition-all duration-300">
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileChange}
+              className="hidden"
+              style={{ display: 'none' }}
+              multiple
+            />
+            <AttachmentButton
+              inputRef={fileInputRef}
+              isUploading={isUploading}
+            />
+            <ComposerDraft
+              ref={draftRef}
+              chatId={chatId}
+              editedMessageId={editedMessageId}
+              onEditedMessageIdChange={onEditedMessageIdChange}
+              replyingMessageId={replyingMessageId}
+              onReplyingMessageIdChange={onReplyingMessageIdChange}
+              onSendMessage={onSendMessage}
+              onMessageEdit={onMessageEdit}
+              attachments={pendingAttachments}
+              clearAttachments={clearAttachments}
+              isUploading={isUploading}
+              onDraftAvailabilityChange={handleDraftAvailabilityChange}
+            />
+            <ComposerActions
+              onAddEmoji={handleAddEmoji}
+              onSendGif={handleSendGif}
+            />
+            <SendButton
+              buttonRef={sendButtonRef}
+              onSend={handleSend}
+              disabled={
+                (!canSendTextRef.current && pendingAttachments.length === 0) ||
+                isUploading
+              }
             />
           </div>
         </div>
-        <Button
-          onClick={() => {
-            setIsEmojiModalOpen(!isEmojiModalOpen)
-            setIsGifsModalOpen(false)
-          }}
-          variant="ghost"
-          size="icon"
-          className="text-gray-400 hover:text-[#348F96] rounded-xl transition-colors"
-        >
-          <Smile className="w-5 h-5" />
-        </Button>
-        <div className="relative">
-          <div className="absolute bottom-10 -left-[448px]">
-            <EmojiModal
-              isOpen={isEmojiModalOpen}
-              onSelect={(emoji) => {
-                setIsEmojiModalOpen(false)
-                onInputTextChange(inputText + emoji)
-              }}
-            />
-          </div>
-        </div>
-        <Button
-          onClick={handleSend}
-          disabled={
-            (!inputText.trim() && pendingAttachments.length === 0) ||
-            isUploading
-          }
-          size="icon"
-          className="rounded-xl bg-gradient-to-r from-[#64B59D] via-[#348F96] to-[#2D6BA3] hover:opacity-90 disabled:from-gray-200 disabled:to-gray-300 disabled:text-gray-400 text-white w-10 h-10 shadow-md active:scale-95 transition-all duration-300 border-none"
-        >
-          <SendHorizonal className="w-5 h-5" />
-        </Button>
-      </div>
-    </div>
-  )
-}
+      )
+    },
+  ),
+)

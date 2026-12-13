@@ -9,7 +9,7 @@ export interface UserDto {
 }
 
 export interface UpdateUserDto {
-  displayName: string
-  bio: string
-  pfpLink: string
+  displayName: string | null
+  bio: string | null
+  pfpLink: string | null
 }

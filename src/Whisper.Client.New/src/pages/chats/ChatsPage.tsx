@@ -1,7 +1,9 @@
-import { ChatsPageFeature } from './components/ChatsPage'
+import ChatsPageContainer from "./components/ChatsPageContainer.tsx";
 
-const ChatsPage = () => {
-  return <ChatsPageFeature />
+export default function ChatsPage() {
+  return (
+      <div className="flex h-screen w-screen overflow-hidden bg-[#f9fafb]">
+        <ChatsPageContainer />
+      </div>
+  )
 }
-
-export default ChatsPage

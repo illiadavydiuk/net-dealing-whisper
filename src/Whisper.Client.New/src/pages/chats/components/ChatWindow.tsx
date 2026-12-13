@@ -1,16 +1,17 @@
-import { useCallback, useState } from 'react'
+import { memo, useCallback, useRef, useState } from 'react'
 import { Info, Trash } from 'lucide-react'
 import { Button } from '../../../shared/components/button'
 import { ConfirmModal } from '../../../shared/components/ConfirmModal'
 import type { UserDto } from '../../../shared/types/user'
 import type { ChatAttachmentDto, ChatDto, MessageDto } from '../types/chat'
 import { MessageComposer } from './MessageComposer'
+import type { MessageComposerHandle } from './MessageComposer'
 import { MessageList } from './MessageList'
 import { RemoteAvatar } from './RemoteAvatar'
+import { UserInfoSidebar } from './UserInfoSidebar'
 
 interface ChatWindowProps {
   activeChat: ChatDto
-  onShowInfo: () => void
   messages: MessageDto[]
   decryptedMessages: Record<string, string>
   onSendMessage: (
@@ -31,7 +32,11 @@ interface ChatWindowProps {
   activeChatMembers?: UserDto[]
 }
 
-export const ChatWindow = ({
+interface ChatWindowContentProps extends ChatWindowProps {
+  onShowInfo: () => void
+}
+
+const ChatWindowContent = memo(function ChatWindowContent({
   activeChat,
   onShowInfo,
   messages,
@@ -44,13 +49,13 @@ export const ChatWindow = ({
   currentUserId,
   isPartnerTyping,
   activeChatMembers,
-}: ChatWindowProps) => {
-  const [inputText, setInputText] = useState('')
+}: ChatWindowContentProps) {
   const [editedMessageId, setEditedMessageId] = useState<string | null>(null)
   const [replyingMessageId, setReplyingMessageId] = useState<string | null>(
     null,
   )
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false)
+  const composerRef = useRef<MessageComposerHandle>(null)
 
   const partner = activeChatMembers?.find(
     (member) => member.id !== currentUserId,
@@ -65,7 +70,7 @@ export const ChatWindow = ({
 
   const handleEdit = useCallback((message: MessageDto, content: string) => {
     setEditedMessageId(message.id)
-    setInputText(content)
+    composerRef.current?.setValue(content)
   }, [])
 
   if (!activeChat.id) {
@@ -96,7 +101,7 @@ export const ChatWindow = ({
             </span>
             {isPartnerTyping ? (
               <span className="text-[10px] text-[#348F96] font-black animate-pulse uppercase tracking-widest">
-                Друкує...
+                Typing...
               </span>
             ) : (
               <span className="text-[10px] text-gray-400 font-black uppercase tracking-tighter">
@@ -131,8 +136,8 @@ export const ChatWindow = ({
           if (answer) void onChatRemoval()
           setIsConfirmModalOpen(false)
         }}
-        title="Видалити чат?"
-        details={`Видалення чату з користувачем ${chatDisplayName} є незворотньою дією. Ви впевнені?`}
+        title="Delete chat?"
+        details={`Deleting the chat with ${chatDisplayName} cannot be undone. Are you sure?`}
       />
 
       <MessageList
@@ -150,9 +155,8 @@ export const ChatWindow = ({
       />
 
       <MessageComposer
+        ref={composerRef}
         chatId={activeChat.id}
-        inputText={inputText}
-        onInputTextChange={setInputText}
         editedMessageId={editedMessageId}
         onEditedMessageIdChange={setEditedMessageId}
         replyingMessageId={replyingMessageId}
@@ -160,6 +164,28 @@ export const ChatWindow = ({
         onSendMessage={onSendMessage}
         onMessageEdit={onMessageEdit}
       />
+    </div>
+  )
+})
+
+export const ChatWindow = (props: ChatWindowProps) => {
+  const [infoChatId, setInfoChatId] = useState<string | null>(null)
+  const isInfoOpen = infoChatId === props.activeChat.id
+  const handleShowInfo = useCallback(
+    () => setInfoChatId(props.activeChat.id),
+    [props.activeChat.id],
+  )
+  const handleCloseInfo = useCallback(() => setInfoChatId(null), [])
+  const profileUser = props.activeChatMembers?.find(
+    (member) => member.id !== props.currentUserId,
+  )
+
+  return (
+    <div className="flex flex-1 min-w-0 h-full">
+      <ChatWindowContent {...props} onShowInfo={handleShowInfo} />
+      {isInfoOpen && profileUser && (
+        <UserInfoSidebar user={profileUser} onClose={handleCloseInfo} />
+      )}
     </div>
   )
 }

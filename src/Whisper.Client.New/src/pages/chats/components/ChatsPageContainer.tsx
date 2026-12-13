@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '../../../shared/api/queryKeys'
-import { UserInfoSidebar } from './UserInfoSidebar'
 import { ChatSidebar } from './ChatSidebar'
 import { ChatWindow } from './ChatWindow'
 import { useChatsPageData } from '../hooks/useChatsPageData'
@@ -9,15 +8,13 @@ import { useChatMessageActions } from '../hooks/useChatMessageActions'
 import { useChatRealtime } from '../hooks/useChatRealtime'
 import type { ChatDto } from '../types/chat'
 
-export const ChatsPageContainer = () => {
+export default function ChatsPageContainer() {
   const [selectedChatId, setSelectedChatId] = useState<string>()
-  const [isInfoOpen, setIsInfoOpen] = useState(false)
   const queryClient = useQueryClient()
   const pageData = useChatsPageData(selectedChatId)
 
   const handleChatRemoved = useCallback(() => {
     setSelectedChatId(undefined)
-    setIsInfoOpen(false)
   }, [])
 
   const messageActions = useChatMessageActions({
@@ -33,11 +30,6 @@ export const ChatsPageContainer = () => {
     getChatSharedKey: messageActions.getChatSharedKey,
   })
 
-  const profileUser = pageData.activeChat
-    ? pageData.chatMembers[pageData.activeChat.id]?.find(
-        (member) => member.id !== pageData.activeUser?.id,
-      )
-    : undefined
   const partner = pageData.activeChatMembers.find(
     (member) => member.id !== realtime.currentUserId,
   )
@@ -58,10 +50,6 @@ export const ChatsPageContainer = () => {
     },
     [queryClient],
   )
-  const handleShowInfo = useCallback(() => {
-    if (profileUser) setIsInfoOpen(true)
-  }, [profileUser])
-  const handleCloseInfo = useCallback(() => setIsInfoOpen(false), [])
   const handleChatRemoval = useCallback(() => {
     const activeChatId = pageData.activeChat?.id
     if (activeChatId) {
@@ -70,7 +58,7 @@ export const ChatsPageContainer = () => {
   }, [pageData.activeChat?.id, removeChat])
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#f9fafb]">
+    <>
       <ChatSidebar
         chats={pageData.chats}
         activeUser={pageData.activeUser}
@@ -86,7 +74,6 @@ export const ChatsPageContainer = () => {
           decryptedMessages={realtime.decryptedMessages}
           currentUserId={realtime.currentUserId}
           isPartnerTyping={isPartnerTyping}
-          onShowInfo={handleShowInfo}
           onSendMessage={messageActions.sendMessage}
           onMessageEdit={messageActions.editMessage}
           onMessageRemove={messageActions.removeMessage}
@@ -97,9 +84,6 @@ export const ChatsPageContainer = () => {
       ) : (
         <p>{/* Select chat to begin chatting */}</p>
       )}
-      {isInfoOpen && profileUser && (
-        <UserInfoSidebar user={profileUser} onClose={handleCloseInfo} />
-      )}
-    </div>
+    </>
   )
 }

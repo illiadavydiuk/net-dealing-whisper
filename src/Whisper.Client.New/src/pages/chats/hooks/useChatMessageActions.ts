@@ -35,7 +35,7 @@ export const useChatMessageActions = ({
       try {
         const sharedKey = await getChatSharedKey(selectedChatId)
         if (!sharedKey) {
-          alert('Канал ще не захищено. Зачекайте ініціалізації.')
+          alert('This chat is not secure yet. Wait for initialization to finish.')
           return
         }
 
@@ -50,7 +50,7 @@ export const useChatMessageActions = ({
         }
         await chatSocketService.sendMessage(message)
       } catch (error) {
-        console.error('Помилка відправки:', error)
+        console.error('Failed to send message:', error)
       }
     },
     [getChatSharedKey, selectedChatId],
@@ -67,7 +67,7 @@ export const useChatMessageActions = ({
       try {
         const sharedKey = await getChatSharedKey(selectedChatId)
         if (!sharedKey) {
-          alert('Канал ще не захищено. Зачекайте ініціалізації.')
+          alert('This chat is not secure yet. Wait for initialization to finish.')
           return
         }
 

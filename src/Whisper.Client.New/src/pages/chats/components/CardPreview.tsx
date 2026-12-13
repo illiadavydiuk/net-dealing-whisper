@@ -166,8 +166,8 @@ export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
               {error ? (
                 <div className="pt-2 border-t border-slate-100">
                   <p className="text-[10px] leading-relaxed text-slate-400 font-medium">
-                    Дані від Binlist недоступні. Перевірте з'єднання або
-                    спробуйте пізніше.
+                    Data from Binlist is unavailable. Check your connection or
+                    try again later.
                   </p>
                 </div>
               ) : (

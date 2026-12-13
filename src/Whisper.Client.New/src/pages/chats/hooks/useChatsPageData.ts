@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo } from 'react'
-import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useQueries,
+  useQuery,
+  useQueryClient,
+  type UseQueryResult,
+} from '@tanstack/react-query'
 import agent from '../../../shared/api/agent'
 import { queryKeys } from '../../../shared/api/queryKeys'
 import type { UserDto } from '../../../shared/types/user'
@@ -23,22 +28,23 @@ export const useChatsPageData = (selectedChatId?: string) => {
     queryFn: ({ signal }) => agent.Users.getMe(signal),
     staleTime: 60_000,
   })
-  const chatMemberQueries = useQueries({
+  const combineChatMembers = useCallback(
+    (results: UseQueryResult<UserDto[], Error>[]) =>
+      chats.reduce<Record<string, UserDto[]>>((members, chat, index) => {
+        const data = results[index]?.data
+        if (data) members[chat.id] = data
+        return members
+      }, {}),
+    [chats],
+  )
+  const chatMembers = useQueries({
     queries: chats.map((chat) => ({
       queryKey: queryKeys.chats.members(chat.id),
       queryFn: ({ signal }) => agent.Chats.getMembers(chat.id, signal),
       staleTime: 60_000,
     })),
+    combine: combineChatMembers,
   })
-  const chatMembers = useMemo(
-    () =>
-      chats.reduce<Record<string, UserDto[]>>((members, chat, index) => {
-        const data = chatMemberQueries[index]?.data
-        if (data) members[chat.id] = data
-        return members
-      }, {}),
-    [chatMemberQueries, chats],
-  )
   const messagesQuery = useQuery({
     queryKey: queryKeys.chats.messages(selectedChatId ?? ''),
     queryFn: ({ signal }) =>
@@ -73,14 +79,14 @@ export const useChatsPageData = (selectedChatId?: string) => {
 
   useEffect(() => {
     if (chatsQuery.error) {
-      console.error('Помилка завантаження списку чатів:', chatsQuery.error)
+      console.error('Failed to load chats:', chatsQuery.error)
     }
   }, [chatsQuery.error])
 
   useEffect(() => {
     if (activeUserQuery.error) {
       console.error(
-        'Помилка завантаження активного користувача:',
+        'Failed to load the active user:',
         activeUserQuery.error,
       )
     }
@@ -104,7 +110,7 @@ export const useChatsPageData = (selectedChatId?: string) => {
           }
         })
         .catch((error: unknown) => {
-          console.error('Помилка оновлення списку чатів:', error)
+          console.error('Failed to refresh chats:', error)
         })
     }, 8_000)
 

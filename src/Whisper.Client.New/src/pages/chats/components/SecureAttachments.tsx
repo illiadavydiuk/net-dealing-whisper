@@ -27,7 +27,7 @@ export const SecureAttachment = ({ file, isMine }: SecureAttachmentProps) => {
     parsedFile?.AttachmentId ||
     parsedFile?._id ||
     'NULL'
-  const fileName = parsedFile?.name || parsedFile?.Name || 'Прикріплений файл'
+  const fileName = parsedFile?.name || parsedFile?.Name || 'Attached file'
   const fileContentType =
     parsedFile?.contentType ||
     parsedFile?.ContentType ||
@@ -47,7 +47,7 @@ export const SecureAttachment = ({ file, isMine }: SecureAttachmentProps) => {
       : ''
   const loading = Boolean(rawUrl) && !isLoadedAttachmentCurrent
   const errorMessage = !rawUrl
-    ? 'Не вдалося визначити URL файлу.'
+    ? 'Could not determine the file URL.'
     : isLoadedAttachmentCurrent && loadedAttachment
       ? loadedAttachment.error
       : ''
@@ -65,7 +65,7 @@ export const SecureAttachment = ({ file, isMine }: SecureAttachmentProps) => {
     const fetchFileBytes = async () => {
       try {
         const fileId = rawUrl.split('/').pop()
-        if (!fileId) throw new Error('Не вдалося визначити ID файлу.')
+        if (!fileId) throw new Error('Could not determine the file ID.')
 
         const blob = await agent.Media.download(fileId)
         if (!isMounted) return
@@ -77,14 +77,14 @@ export const SecureAttachment = ({ file, isMine }: SecureAttachmentProps) => {
           error: '',
         })
       } catch (error) {
-        console.error('Помилка завантаження вкладення:', error)
+        console.error('Attachment download failed:', error)
         const message =
-          error instanceof Error ? error.message : 'Невідома помилка'
+          error instanceof Error ? error.message : 'Unknown error'
         if (isMounted) {
           setLoadedAttachment({
             url: rawUrl,
             blobUrl: '',
-            error: `Помилка: ${message}`,
+            error: `Error: ${message}`,
           })
         }
       }
@@ -101,7 +101,7 @@ export const SecureAttachment = ({ file, isMine }: SecureAttachmentProps) => {
     return (
       <div className="flex items-center gap-2 p-2 text-xs font-semibold opacity-60">
         <Loader2 className="w-3.5 h-3.5 animate-spin text-[#348F96]" />
-        <span>Отримання файлу...</span>
+        <span>Downloading file...</span>
       </div>
     )
   }

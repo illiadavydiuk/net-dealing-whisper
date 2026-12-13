@@ -27,11 +27,8 @@ agent.interceptors.request.use(
 
       if (token) {
         config.headers.Authorization = `Bearer ${token}`
-        console.log(
-          `[Axios Send] ${config.method?.toUpperCase()} -> ${config.url}`,
-        )
       } else {
-        console.warn(' [Axios Warning] Токен не знайдено!')
+        console.warn('[Axios Warning] Token not found.')
       }
     } catch (error) {
       console.error(error)

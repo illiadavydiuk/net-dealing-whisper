@@ -24,6 +24,176 @@ interface MessageListProps {
 
 const mediaFileExtensions = ['.gif', '.png', '.jpg', '.jpeg', '.webp']
 
+interface MessageRowProps {
+  message: MessageDto
+  plainText: string | undefined
+  parentMessagePlainText: string | undefined
+  parentMessageOwnerName: string | undefined
+  isMine: boolean
+  isReplying: boolean
+  onReply: (messageId: string) => void
+  onEdit: (message: MessageDto, content: string) => void
+  onRemove: (messageId: string) => void
+}
+
+const MessageRow = memo(function MessageRow({
+  message,
+  plainText,
+  parentMessagePlainText,
+  parentMessageOwnerName,
+  isMine,
+  isReplying,
+  onReply,
+  onEdit,
+  onRemove,
+}: MessageRowProps) {
+  const hasAttachments = message.attachments.length > 0
+  const isTextEmptyOrPlaceholder =
+    !plainText || plainText === '...' || plainText.startsWith('#Init')
+  const shouldRenderTextBubble =
+    !isTextEmptyOrPlaceholder ||
+    (!hasAttachments && !plainText?.startsWith('#Init'))
+
+  return (
+    <div
+      className={`${isMine ? 'justify-end' : 'justify-start'} ${
+        isReplying
+          ? !isMine
+            ? 'bg-gray-200 rounded-md pl-2 py-[6px]'
+            : 'bg-gray-200 rounded-md pr-2 py-[6px]'
+          : ''
+      } flex animate-in fade-in slide-in-from-bottom-2 duration-300`}
+    >
+      <div
+        className={`group relative p-4 rounded-2xl max-w-[80%] text-sm shadow-sm ${
+          isMine
+            ? 'bg-linear-[135deg] from-[#64B59D] via-[#348F96] to-[#2D6BA3] text-white rounded-tr-none font-medium shadow-blue-900/5'
+            : 'bg-white border border-gray-100 text-[#222] rounded-tl-none'
+        }`}
+      >
+        {isMine ? (
+          <div className="absolute hidden group-hover:inline -top-9 right-0 h-10 pb-2">
+            <div className="h-full p-[1px] text-black bg-linear-[135deg] from-[#64B59D] via-[#348F96] to-[#2D6BA3] overflow-hidden rounded-md">
+              <div className="flex justify-left bg-white rounded-[7px] h-full p-[1.5px]">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-full w-7 hover:bg-gray-300/50 rounded-sm"
+                  onClick={() => onReply(message.id)}
+                >
+                  <Reply className="w-5 h-5" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-full w-7 hover:bg-gray-300/50 rounded-sm"
+                  onClick={() => onEdit(message, plainText ?? '')}
+                >
+                  <Edit className="w-5 h-5" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-full w-7 text-red-800 hover:text-red-800 hover:bg-red-300/30 rounded-sm"
+                  onClick={() => onRemove(message.id)}
+                >
+                  <Trash className="w-5 h-5" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="absolute hidden group-hover:inline -top-9 left-0 h-10 w-16 pr-[31px] pb-2">
+            <div className="h-full p-[1px] text-black bg-gray-300 overflow-hidden rounded-md">
+              <div className="flex justify-left bg-white rounded-[7px] h-full p-[1.5px]">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-full w-7 hover:bg-gray-300/50 rounded-sm"
+                  onClick={() => onReply(message.id)}
+                >
+                  <Reply className="w-5 h-5" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {message.parentMessageId &&
+          message.parentMessageId !==
+            '00000000-0000-0000-0000-000000000000' && (
+            <div>
+              <p className="text-[13px]">
+                ↪ @{parentMessageOwnerName} -{' '}
+                {parentMessagePlainText?.length &&
+                parentMessagePlainText.length > 80
+                  ? `${parentMessagePlainText.substring(0, 77)}...`
+                  : parentMessagePlainText}
+              </p>
+              <hr className="my-1" />
+            </div>
+          )}
+
+        {shouldRenderTextBubble && (
+          <div>
+            {mediaFileExtensions.some((extension) =>
+              plainText?.endsWith(extension),
+            ) && !hasAttachments ? (
+              <img
+                src={plainText}
+                alt=""
+                className="max-w-md h-auto rounded-lg shadow-sm"
+              />
+            ) : (
+              <MarkdownRenderer content={plainText ?? ''} isMine={isMine} />
+            )}
+          </div>
+        )}
+
+        {hasAttachments && (
+          <div
+            className={`${shouldRenderTextBubble ? 'mt-2' : ''} space-y-2 flex flex-col`}
+          >
+            {message.attachments.map((file) => {
+              const attachment = normalizeChatAttachment(file)
+              const attachmentKey =
+                attachment?.attachmentId ||
+                attachment?.AttachmentId ||
+                attachment?._id ||
+                (typeof file === 'string' ? file : JSON.stringify(file))
+              return (
+                <SecureAttachment
+                  key={`${message.id}-${attachmentKey}`}
+                  file={file}
+                  isMine={isMine}
+                />
+              )
+            })}
+          </div>
+        )}
+
+        <div className="flex justify-end mt-1.5">
+          {(isMine && message.deliveryStatus === DeliveryStatus.Delivered && (
+            <Check className="w-3 h-3" />
+          )) ||
+            (isMine && message.deliveryStatus === DeliveryStatus.Read && (
+              <CheckCheck className="w-3 h-3" />
+            )) ||
+            (isMine && <Send className="w-3 h-3" />)}
+          <div
+            className={`text-[9px] ml-2 font-bold uppercase tracking-tighter text-right opacity-60 ${isMine ? 'text-white' : 'text-gray-400'}`}
+          >
+            {new Date(message.createdAt).toLocaleTimeString([], {
+              hour: '2-digit',
+              minute: '2-digit',
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+})
+
 export const MessageList = memo(function MessageList({
   chatId,
   messages,
@@ -39,6 +209,10 @@ export const MessageList = memo(function MessageList({
 }: MessageListProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const readMessageIds = useRef(new Set<string>())
+  const messagesById = new Map(messages.map((message) => [message.id, message]))
+  const membersById = new Map(
+    (activeChatMembers ?? []).map((member) => [member.id, member]),
+  )
 
   useEffect(() => {
     for (const message of messages) {
@@ -72,172 +246,31 @@ export const MessageList = memo(function MessageList({
       <ScrollArea ref={scrollRef} className="h-full w-full">
         <div className="p-6 space-y-4 max-w-3xl mx-auto">
           {messages.map((message) => {
-            const isMine = message.senderId === currentUserId
-            const plainText = decryptedMessages[message.id]
-            const hasAttachments = message.attachments.length > 0
-            const parentMessage = messages.find(
-              (candidate) => candidate.id === message.parentMessageId,
-            )
-            const parentMessagePlainText = parentMessage
-              ? decryptedMessages[parentMessage.id]
-              : '?'
-            const parentMessageOwner = activeChatMembers?.find(
-              (member) => member.id === parentMessage?.senderId,
-            )
-            const isTextEmptyOrPlaceholder =
-              !plainText || plainText === '...' || plainText.startsWith('#Init')
-            const shouldRenderTextBubble =
-              !isTextEmptyOrPlaceholder ||
-              (!hasAttachments && !plainText?.startsWith('#Init'))
+            const parentMessage = message.parentMessageId
+              ? messagesById.get(message.parentMessageId)
+              : undefined
+            const parentMessageOwner = parentMessage
+              ? membersById.get(parentMessage.senderId)
+              : undefined
 
             return (
-              <div
+              <MessageRow
                 key={message.id}
-                className={`${isMine ? 'justify-end' : 'justify-start'} ${
-                  replyingMessageId === message.id
-                    ? !isMine
-                      ? 'bg-gray-200 rounded-md pl-2 py-[6px]'
-                      : 'bg-gray-200 rounded-md pr-2 py-[6px]'
-                    : ''
-                } flex animate-in fade-in slide-in-from-bottom-2 duration-300`}
-              >
-                <div
-                  className={`group relative p-4 rounded-2xl max-w-[80%] text-sm shadow-sm ${
-                    isMine
-                      ? 'bg-linear-[135deg] from-[#64B59D] via-[#348F96] to-[#2D6BA3] text-white rounded-tr-none font-medium shadow-blue-900/5'
-                      : 'bg-white border border-gray-100 text-[#222] rounded-tl-none'
-                  }`}
-                >
-                  {isMine ? (
-                    <div className="absolute hidden group-hover:inline -top-9 right-0 h-10 pb-2">
-                      <div className="h-full p-[1px] text-black bg-linear-[135deg] from-[#64B59D] via-[#348F96] to-[#2D6BA3] overflow-hidden rounded-md">
-                        <div className="flex justify-left bg-white rounded-[7px] h-full p-[1.5px]">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-full w-7 hover:bg-gray-300/50 rounded-sm"
-                            onClick={() => onReply(message.id)}
-                          >
-                            <Reply className="w-5 h-5" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-full w-7 hover:bg-gray-300/50 rounded-sm"
-                            onClick={() => onEdit(message, plainText ?? '')}
-                          >
-                            <Edit className="w-5 h-5" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-full w-7 text-red-800 hover:text-red-800 hover:bg-red-300/30 rounded-sm"
-                            onClick={() => onRemove(message.id)}
-                          >
-                            <Trash className="w-5 h-5" />
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="absolute hidden group-hover:inline -top-9 left-0 h-10 w-16 pr-[31px] pb-2">
-                      <div className="h-full p-[1px] text-black bg-gray-300 overflow-hidden rounded-md">
-                        <div className="flex justify-left bg-white rounded-[7px] h-full p-[1.5px]">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-full w-7 hover:bg-gray-300/50 rounded-sm"
-                            onClick={() => onReply(message.id)}
-                          >
-                            <Reply className="w-5 h-5" />
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {message.parentMessageId &&
-                    message.parentMessageId !==
-                      '00000000-0000-0000-0000-000000000000' && (
-                      <div>
-                        <p className="text-[13px]">
-                          ↪ @
-                          {parentMessageOwner?.displayName ||
-                            parentMessageOwner?.username}{' '}
-                          -{' '}
-                          {parentMessagePlainText?.length &&
-                          parentMessagePlainText.length > 80
-                            ? `${parentMessagePlainText.substring(0, 77)}...`
-                            : parentMessagePlainText}
-                        </p>
-                        <hr className="my-1" />
-                      </div>
-                    )}
-
-                  {shouldRenderTextBubble && (
-                    <div>
-                      {mediaFileExtensions.some((extension) =>
-                        plainText?.endsWith(extension),
-                      ) && !hasAttachments ? (
-                        <img
-                          src={plainText}
-                          alt=""
-                          className="max-w-md h-auto rounded-lg shadow-sm"
-                        />
-                      ) : (
-                        <MarkdownRenderer
-                          content={plainText ?? ''}
-                          isMine={isMine}
-                        />
-                      )}
-                    </div>
-                  )}
-
-                  {hasAttachments && (
-                    <div
-                      className={`${shouldRenderTextBubble ? 'mt-2' : ''} space-y-2 flex flex-col`}
-                    >
-                      {message.attachments.map((file) => {
-                        const attachment = normalizeChatAttachment(file)
-                        const attachmentKey =
-                          attachment?.attachmentId ||
-                          attachment?.AttachmentId ||
-                          attachment?._id ||
-                          (typeof file === 'string'
-                            ? file
-                            : JSON.stringify(file))
-                        return (
-                          <SecureAttachment
-                            key={`${message.id}-${attachmentKey}`}
-                            file={file}
-                            isMine={isMine}
-                          />
-                        )
-                      })}
-                    </div>
-                  )}
-
-                  <div className="flex justify-end mt-1.5">
-                    {(isMine &&
-                      message.deliveryStatus === DeliveryStatus.Delivered && (
-                        <Check className="w-3 h-3" />
-                      )) ||
-                      (isMine &&
-                        message.deliveryStatus === DeliveryStatus.Read && (
-                          <CheckCheck className="w-3 h-3" />
-                        )) ||
-                      (isMine && <Send className="w-3 h-3" />)}
-                    <div
-                      className={`text-[9px] ml-2 font-bold uppercase tracking-tighter text-right opacity-60 ${isMine ? 'text-white' : 'text-gray-400'}`}
-                    >
-                      {new Date(message.createdAt).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </div>
-                  </div>
-                </div>
-              </div>
+                message={message}
+                plainText={decryptedMessages[message.id]}
+                parentMessagePlainText={
+                  parentMessage ? decryptedMessages[parentMessage.id] : '?'
+                }
+                parentMessageOwnerName={
+                  parentMessageOwner?.displayName ||
+                  parentMessageOwner?.username
+                }
+                isMine={message.senderId === currentUserId}
+                isReplying={replyingMessageId === message.id}
+                onReply={onReply}
+                onEdit={onEdit}
+                onRemove={onRemove}
+              />
             )
           })}
 

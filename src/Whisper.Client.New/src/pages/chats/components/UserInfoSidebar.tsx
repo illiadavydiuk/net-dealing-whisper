@@ -18,19 +18,19 @@ export const UserInfoSidebar = ({ user, onClose }: UserInfoProps) => {
   }
 
   const formatLastSeen = (date?: string | Date) => {
-    if (!date) return 'невідомо'
+    if (!date) return 'Unknown'
     try {
       const d = new Date(date)
-      if (isNaN(d.getTime())) return 'нещодавно'
+      if (isNaN(d.getTime())) return 'Recently'
 
-      return d.toLocaleString('uk-UA', {
+      return d.toLocaleString('en-US', {
         day: 'numeric',
         month: 'long',
         hour: '2-digit',
         minute: '2-digit',
       })
     } catch {
-      return 'нещодавно'
+      return 'Recently'
     }
   }
 
@@ -39,7 +39,7 @@ export const UserInfoSidebar = ({ user, onClose }: UserInfoProps) => {
       {/* Header */}
       <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-white">
         <span className="text-gray-400 font-black uppercase text-[10px] tracking-[0.2em] px-2">
-          Інформація
+          Information
         </span>
         <Button
           variant="ghost"
@@ -60,14 +60,14 @@ export const UserInfoSidebar = ({ user, onClose }: UserInfoProps) => {
               initial={getInitial()}
               className="w-32 h-32 border-4 border-white shadow-xl shadow-blue-100/50"
             />
-            {/* Статус-крапка */}
+            {/* Status indicator */}
             {/* <div className="absolute bottom-2 right-2 w-6 h-6 bg-emerald-500 border-4 border-white rounded-full shadow-sm" /> */}
           </div>
 
           <h2 className="text-2xl font-black text-[#111] tracking-tight leading-tight">
-            {user.displayName || user.username || 'Користувач'}
+            {user.displayName || user.username || 'User'}
           </h2>
-          {/* Акцентний колір для юзернейму */}
+          {/* Username accent */}
           <p className="text-sm font-bold text-[#3E93E6] mt-1 tracking-wide">
             @{user.username}
           </p>
@@ -80,11 +80,11 @@ export const UserInfoSidebar = ({ user, onClose }: UserInfoProps) => {
             <div className="flex items-center gap-2 text-gray-400">
               <Clock className="w-4 h-4 text-[#40C3CC]" />
               <span className="text-[10px] font-black uppercase tracking-widest">
-                Активність
+                Activity
               </span>
             </div>
             <p className="text-sm text-gray-600 font-medium pl-6">
-              Шепоче з{' '}
+              Last seen{' '}
               <span className="text-[#3E93E6] font-bold">
                 {formatLastSeen(user.lastSeen)}
               </span>
@@ -96,19 +96,19 @@ export const UserInfoSidebar = ({ user, onClose }: UserInfoProps) => {
             <div className="flex items-center gap-2 text-gray-400">
               <Info className="w-4 h-4 text-[#40C3CC]" />
               <span className="text-[10px] font-black uppercase tracking-widest">
-                Про себе
+                About
               </span>
             </div>
             <div className="bg-gray-50 border border-gray-100 rounded-2xl p-5 shadow-sm shadow-gray-100/50">
               <p className="text-sm text-[#222] leading-relaxed italic">
-                {user.bio || 'Опис профілю порожній.'}
+                {user.bio || 'No profile description.'}
               </p>
             </div>
           </div>
         </div>
       </ScrollArea>
 
-      {/* Footer із затіненням */}
+      {/* Shaded footer */}
       <div className="p-6 text-center border-t border-gray-100 bg-gray-50/30">
         <p className="text-[9px] text-gray-300 font-black uppercase tracking-[0.3em]">
           Whisper Protocol v2.0.0

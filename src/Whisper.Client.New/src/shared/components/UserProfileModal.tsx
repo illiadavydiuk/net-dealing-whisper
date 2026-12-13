@@ -1,9 +1,10 @@
 import { useEffect, useState, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import agent from '../api/agent'
 import { queryKeys } from '../api/queryKeys'
 import { Avatar, AvatarFallback } from './avatar'
-import type { UpdateUserDto, UserDto } from '../types/user'
+import type { UpdateUserDto } from '../types/user'
 import { Input } from './input'
 import { Button } from './button'
 import { Loader2, Camera } from 'lucide-react'
@@ -15,8 +16,6 @@ export const UserProfile = ({
   isOpen: boolean
   onClose: () => void
 }) => {
-  const [user, setUser] = useState<UserDto | null>(null)
-  const [data, setData] = useState({ old: '', new: '', confirm: '' })
   const [loading, setLoading] = useState(false)
   const queryClient = useQueryClient()
   const userQuery = useQuery({
@@ -25,6 +24,7 @@ export const UserProfile = ({
     enabled: isOpen,
     staleTime: 60_000,
   })
+  const user = userQuery.data ?? null
   useEffect(() => {
     if (userQuery.isError) {
       console.error('Could not get the user:', userQuery.error)
@@ -32,26 +32,35 @@ export const UserProfile = ({
   }, [userQuery.error, userQuery.isError])
 
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const displayNameInputRef = useRef<HTMLInputElement>(null)
+  const bioInputRef = useRef<HTMLTextAreaElement>(null)
+  const isDisplayNameDirtyRef = useRef(false)
+  const isBioDirtyRef = useRef(false)
+  const currentPasswordInputRef = useRef<HTMLInputElement>(null)
+  const newPasswordInputRef = useRef<HTMLInputElement>(null)
+  const confirmPasswordInputRef = useRef<HTMLInputElement>(null)
   const [isPfpUploading, setIsPfpUploading] = useState(false)
+  const [uploadedPfpLink, setUploadedPfpLink] = useState<string | null>(null)
   const [pfpBlobUrl, setPfpBlobUrl] = useState<string>('')
+  const pfpLink = uploadedPfpLink ?? user?.pfpLink
 
   useEffect(() => {
     let objectUrl = ''
     const fetchAvatar = async () => {
-      if (!user?.pfpLink) {
+      if (!pfpLink) {
         setPfpBlobUrl('')
         return
       }
 
       try {
-        const fileId = user.pfpLink.split('/').pop()
+        const fileId = pfpLink.split('/').pop()
         if (!fileId) return
 
         const blob = await agent.Media.download(fileId)
         objectUrl = URL.createObjectURL(blob)
         setPfpBlobUrl(objectUrl)
       } catch (err) {
-        console.error('Помилка завантаження байтів аватарки:', err)
+        console.error('Could not load avatar data:', err)
       }
     }
 
@@ -62,24 +71,28 @@ export const UserProfile = ({
     return () => {
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
-  }, [user?.pfpLink])
-
-  useEffect(() => {
-    if (isOpen && userQuery.data) setUser(userQuery.data)
-  }, [isOpen, userQuery.data])
+  }, [pfpLink, user?.pfpLink])
 
   if (!isOpen) return null
 
   const handlePasswordChange = async () => {
-    if (data.new !== data.confirm) return alert('Паролі не збігаються')
+    const currentPassword = currentPasswordInputRef.current?.value ?? ''
+    const newPassword = newPasswordInputRef.current?.value ?? ''
+    const confirmPassword = confirmPasswordInputRef.current?.value ?? ''
+    if (newPassword !== confirmPassword) {
+      return alert('Passwords do not match.')
+    }
+
     setLoading(true)
     try {
       await agent.Auth.changePassword({
-        currentPassword: data.old,
-        newPassword: data.new,
+        currentPassword,
+        newPassword,
       })
-      alert('Готово!')
-    } catch {
+      alert('Password updated.')
+    } catch (error) {
+      console.error('Password change failed:', error)
+      alert('Could not update password.')
     } finally {
       setLoading(false)
     }
@@ -87,13 +100,18 @@ export const UserProfile = ({
 
   const handleClose = async () => {
     try {
-      const updatedUser = await agent.Users.mePut({
-        displayName: user?.displayName,
-        bio: user?.bio,
-        pfpLink: user?.pfpLink,
-      } as UpdateUserDto)
+      const update: UpdateUserDto = {
+        displayName: isDisplayNameDirtyRef.current
+          ? (displayNameInputRef.current?.value ?? '')
+          : (user?.displayName ?? null),
+        bio: isBioDirtyRef.current
+          ? (bioInputRef.current?.value ?? '')
+          : (user?.bio ?? null),
+        pfpLink: pfpLink ?? null,
+      }
+      const updatedUser = await agent.Users.mePut(update)
       queryClient.setQueryData(queryKeys.users.me, updatedUser)
-      setUser(updatedUser)
+      setUploadedPfpLink(null)
       onClose()
     } catch (err) {
       console.log('Could not update user data' + err)
@@ -112,20 +130,18 @@ export const UserProfile = ({
       const uploadedUrl = fileData?.url || fileData?.Url
 
       if (uploadedUrl) {
-        setUser((prev) =>
-          prev ? ({ ...prev, pfpLink: uploadedUrl } as UserDto) : prev,
-        )
+        setUploadedPfpLink(uploadedUrl)
       }
     } catch (err) {
-      console.error('Не вдалося завантажити аватар в MinIO:', err)
-      alert('Помилка завантаження зображення.')
+      console.error('Could not upload avatar:', err)
+      alert('Avatar upload failed.')
     } finally {
       setIsPfpUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
     }
   }
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/30 backdrop-blur-sm p-8">
       <div className="w-full max-w-3xl rounded-xl bg-linear-[135deg] from-[#64B59D] via-[#348F96] to-[#2D6BA3] overflow-hidden p-[3px]">
         <div className="bg-white rounded-lg p-4">
@@ -165,21 +181,18 @@ export const UserProfile = ({
               </div>
             </div>
 
-            <div className="w-full">
+            <div className="w-full" key={user?.id ?? 'profile-loading'}>
               <div className="flex justify-between">
                 <Input
                   type="text"
                   className="border-0 font-bold"
                   style={{ fontSize: '22px' }}
                   placeholder="Display Name"
-                  value={user?.displayName || ''}
-                  onChange={(e) =>
-                    setUser((prev) =>
-                      prev
-                        ? ({ ...user, displayName: e.target.value } as UserDto)
-                        : prev,
-                    )
-                  }
+                  defaultValue={user?.displayName || ''}
+                  ref={displayNameInputRef}
+                  onChange={() => {
+                    isDisplayNameDirtyRef.current = true
+                  }}
                 />
                 <a
                   onClick={handleClose}
@@ -194,12 +207,11 @@ export const UserProfile = ({
                 className="w-full rounded-xl p-2 ml-2 resize-none border-3 border-[#40c3cc] overflow-hidden"
                 rows={3}
                 maxLength={255}
-                value={user?.bio || ''}
-                onChange={(e) =>
-                  setUser((prev) =>
-                    prev ? ({ ...user, bio: e.target.value } as UserDto) : prev,
-                  )
-                }
+                defaultValue={user?.bio || ''}
+                ref={bioInputRef}
+                onChange={() => {
+                  isBioDirtyRef.current = true
+                }}
               />
             </div>
           </div>
@@ -231,24 +243,21 @@ export const UserProfile = ({
               <h2 className="text-2xl font-bold">Password reset</h2>
               <Input
                 type="password"
-                placeholder="Старий пароль"
+                placeholder="Current password"
                 className="border-zinc-800"
-                value={data.old}
-                onChange={(e) => setData({ ...data, old: e.target.value })}
+                ref={currentPasswordInputRef}
               />
               <Input
                 type="password"
-                placeholder="Новий пароль"
+                placeholder="New password"
                 className="border-zinc-800"
-                value={data.new}
-                onChange={(e) => setData({ ...data, new: e.target.value })}
+                ref={newPasswordInputRef}
               />
               <Input
                 type="password"
-                placeholder="Підтвердження"
+                placeholder="Confirm new password"
                 className="border-zinc-800"
-                value={data.confirm}
-                onChange={(e) => setData({ ...data, confirm: e.target.value })}
+                ref={confirmPasswordInputRef}
               />
               <div className="flex gap-3 mt-8">
                 <Button
@@ -259,7 +268,7 @@ export const UserProfile = ({
                   {loading ? (
                     <Loader2 className="animate-spin" />
                   ) : (
-                    'Змінити пароль'
+                    'Change password'
                   )}
                 </Button>
               </div>
@@ -267,6 +276,7 @@ export const UserProfile = ({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

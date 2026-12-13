@@ -28,7 +28,7 @@ export const parseChatDto = (value: unknown): ChatDto => {
     (value.unreadMessages !== undefined &&
       typeof value.unreadMessages !== 'number')
   ) {
-    throw new Error('Сервер повернув некоректні дані чату.')
+    throw new Error('The server returned invalid chat data.')
   }
 
   return {
@@ -42,7 +42,7 @@ export const parseChatDto = (value: unknown): ChatDto => {
 
 export const parseChatRecipientList = (value: unknown): ChatRecipient[] => {
   if (!Array.isArray(value)) {
-    throw new Error('Сервер повернув некоректний список користувачів.')
+    throw new Error('The server returned an invalid user list.')
   }
 
   return value.map((recipient): ChatRecipient => {
@@ -56,7 +56,7 @@ export const parseChatRecipientList = (value: unknown): ChatRecipient[] => {
             (deviceId): deviceId is string => typeof deviceId === 'string',
           )))
     ) {
-      throw new Error('Сервер повернув некоректні дані користувача.')
+      throw new Error('The server returned invalid user data.')
     }
 
     return {
@@ -125,7 +125,7 @@ export const parseUploadedAttachment = (
   const size = attachment?.size
 
   if (!attachmentId || !name || !url || !contentType || size === undefined) {
-    throw new Error('Сервер повернув некоректні дані вкладення.')
+    throw new Error('The server returned invalid attachment data.')
   }
 
   return { attachmentId, name, url, contentType, size }
@@ -212,7 +212,7 @@ export const ChatService = {
 
       return serverChat
     } catch (error) {
-      console.error('Помилка ініціалізації чату:', error)
+      console.error('Chat initialization failed:', error)
       throw error
     }
   },
