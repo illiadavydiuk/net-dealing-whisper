@@ -1,12 +1,9 @@
-import { MarkdownRenderer } from './MarkdownRenderer'
-import { SecureAttachment } from './SecureAttachments'
-import { normalizeChatAttachment } from '../../helpers/chatHelper'
-import { Check, CheckCheck, Edit, Reply, Send, Trash } from 'lucide-react'
-import { Button } from '../../../../shared/components/button'
-import { DeliveryStatus, type MessageDto } from '../../types/chat'
+import type { MessageDto } from '../../types/chat'
 import { memo } from 'react'
-
-const mediaFileExtensions = ['.gif', '.png', '.jpg', '.jpeg', '.webp']
+import { MessageActions } from './MessageActions'
+import { MessageBody } from './MessageBody'
+import { MessageMetadata } from './MessageMetadata'
+import { MessageReplyPreview } from './MessageReplyPreview'
 
 interface MessageRowProps {
   message: MessageDto
@@ -31,13 +28,6 @@ export const MessageRow = memo(function MessageRow({
   onEdit,
   onRemove,
 }: MessageRowProps) {
-  const hasAttachments = message.attachments.length > 0
-  const isTextEmptyOrPlaceholder =
-    !plainText || plainText === '...' || plainText.startsWith('#Init')
-  const shouldRenderTextBubble =
-    !isTextEmptyOrPlaceholder ||
-    (!hasAttachments && !plainText?.startsWith('#Init'))
-
   return (
     <li
       className={`${isMine ? 'justify-end' : 'justify-start'} ${
@@ -55,132 +45,27 @@ export const MessageRow = memo(function MessageRow({
             : 'bg-white border border-gray-100 text-[#222] rounded-tl-none'
         }`}
       >
-        {isMine ? (
-          <div className="absolute hidden group-hover:flex group-focus-within:flex -top-9 right-0 h-10 pb-2">
-            <div className="h-full p-[1px] text-black bg-linear-[135deg] from-[#64B59D] via-[#348F96] to-[#2D6BA3] overflow-hidden rounded-md">
-              <div className="flex justify-left bg-white rounded-[7px] h-full p-[1.5px]">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Відповісти на повідомлення"
-                  className="h-full w-7 hover:bg-gray-300/50 rounded-sm"
-                  onClick={() => onReply(message.id)}
-                >
-                  <Reply className="w-5 h-5" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Редагувати повідомлення"
-                  className="h-full w-7 hover:bg-gray-300/50 rounded-sm"
-                  onClick={() => onEdit(message, plainText ?? '')}
-                >
-                  <Edit className="w-5 h-5" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Видалити повідомлення"
-                  className="h-full w-7 text-red-800 hover:text-red-800 hover:bg-red-300/30 rounded-sm"
-                  onClick={() => onRemove(message.id)}
-                >
-                  <Trash className="w-5 h-5" />
-                </Button>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="absolute hidden group-hover:flex group-focus-within:flex -top-9 left-0 h-10 w-16 pr-[31px] pb-2">
-            <div className="h-full p-[1px] text-black bg-gray-300 overflow-hidden rounded-md">
-              <div className="flex justify-left bg-white rounded-[7px] h-full p-[1.5px]">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Відповісти на повідомлення"
-                  className="h-full w-7 hover:bg-gray-300/50 rounded-sm"
-                  onClick={() => onReply(message.id)}
-                >
-                  <Reply className="w-5 h-5" />
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
+        <MessageActions
+          message={message}
+          plainText={plainText}
+          isMine={isMine}
+          onReply={onReply}
+          onEdit={onEdit}
+          onRemove={onRemove}
+        />
 
         {message.parentMessageId &&
           message.parentMessageId !==
             '00000000-0000-0000-0000-000000000000' && (
-            <div>
-              <p className="text-[13px]">
-                ↪ @{parentMessageOwnerName} -{' '}
-                {parentMessagePlainText?.length &&
-                parentMessagePlainText.length > 80
-                  ? `${parentMessagePlainText.substring(0, 77)}...`
-                  : parentMessagePlainText}
-              </p>
-              <hr className="my-1" />
-            </div>
+            <MessageReplyPreview
+              ownerName={parentMessageOwnerName}
+              content={parentMessagePlainText}
+            />
           )}
 
-        {shouldRenderTextBubble && (
-          <div>
-            {mediaFileExtensions.some((extension) =>
-              plainText?.endsWith(extension),
-            ) && !hasAttachments ? (
-              <img
-                src={plainText}
-                alt=""
-                className="max-w-md h-auto rounded-lg shadow-sm"
-              />
-            ) : (
-              <MarkdownRenderer content={plainText ?? ''} isMine={isMine} />
-            )}
-          </div>
-        )}
+        <MessageBody message={message} plainText={plainText} isMine={isMine} />
 
-        {hasAttachments && (
-          <div
-            className={`${shouldRenderTextBubble ? 'mt-2' : ''} space-y-2 flex flex-col`}
-          >
-            {message.attachments.map((file) => {
-              const attachment = normalizeChatAttachment(file)
-              const attachmentKey =
-                attachment?.attachmentId ||
-                attachment?.AttachmentId ||
-                attachment?._id ||
-                (typeof file === 'string' ? file : JSON.stringify(file))
-              return (
-                <SecureAttachment
-                  key={`${message.id}-${attachmentKey}`}
-                  file={file}
-                  isMine={isMine}
-                />
-              )
-            })}
-          </div>
-        )}
-
-        <div className="flex justify-end mt-1.5">
-          {(isMine && message.deliveryStatus === DeliveryStatus.Delivered && (
-            <Check className="w-3 h-3" />
-          )) ||
-            (isMine && message.deliveryStatus === DeliveryStatus.Read && (
-              <CheckCheck className="w-3 h-3" />
-            )) ||
-            (isMine && <Send className="w-3 h-3" />)}
-          <div
-            className={`text-[9px] ml-2 font-bold uppercase tracking-tighter text-right opacity-60 ${isMine ? 'text-white' : 'text-gray-400'}`}
-          >
-            {new Date(message.createdAt).toLocaleTimeString([], {
-              hour: '2-digit',
-              minute: '2-digit',
-            })}
-          </div>
-        </div>
+        <MessageMetadata message={message} isMine={isMine} />
       </article>
     </li>
   )

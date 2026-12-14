@@ -4,7 +4,7 @@ import { Loader2 } from 'lucide-react'
 import { getAuthErrorMessage, getFormStringValue } from '../helpers/authHelper'
 import { loginFormSchema } from '../schemas/authSchemas'
 import { AuthService } from '../services/authService'
-import { Input } from '../../../shared/components/input'
+import { AuthTextField } from './AuthTextField'
 
 interface LoginFormProps {
   initialEmail: string
@@ -94,30 +94,19 @@ export const LoginForm = ({
         noValidate
         className="flex w-full flex-col gap-4"
       >
-        <label className="flex w-full flex-col gap-2">
-          <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
-            Email Address
-          </span>
-          <Input
-            className="h-auto rounded-2xl border-gray-100 bg-gray-100 px-4 py-3.5 text-base font-medium text-slate-900 shadow-sm shadow-blue-900/5 transition-all duration-300 placeholder:text-gray-300 focus:border-[#348F96]/50 focus:bg-white focus:ring-4 focus:ring-[#348F96]/5 md:text-base"
-            type="email"
-            name="email"
-            autoComplete="email"
-            defaultValue={initialEmail}
-          />
-        </label>
-
-        <label className="flex w-full flex-col gap-2">
-          <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
-            Secure Password
-          </span>
-          <Input
-            className="h-auto rounded-2xl border-gray-100 bg-gray-100 px-4 py-3.5 text-base font-medium text-slate-900 shadow-sm shadow-blue-900/5 transition-all duration-300 placeholder:text-gray-300 focus:border-[#348F96]/50 focus:bg-white focus:ring-4 focus:ring-[#348F96]/5 md:text-base"
-            type="password"
-            name="password"
-            autoComplete="current-password"
-          />
-        </label>
+        <AuthTextField
+          label="Email Address"
+          name="email"
+          type="email"
+          autoComplete="email"
+          defaultValue={initialEmail}
+        />
+        <AuthTextField
+          label="Secure Password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+        />
 
         <button
           type="button"
