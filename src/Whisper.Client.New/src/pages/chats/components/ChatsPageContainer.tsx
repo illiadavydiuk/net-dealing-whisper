@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '../../../shared/api/queryKeys'
 import { ChatSidebar } from './sidebar/ChatSidebar'
@@ -6,16 +6,21 @@ import { ChatWindow } from './chat-window/ChatWindow'
 import { useChatsPageData } from '../hooks/useChatsPageData'
 import { useChatMessageActions } from '../hooks/useChatMessageActions'
 import { useChatRealtime } from '../hooks/useChatRealtime'
+import { useChatStore } from '../stores/useChatStore'
 import type { ChatDto } from '../types/chat'
 
 export default function ChatsPageContainer() {
-  const [selectedChatId, setSelectedChatId] = useState<string>()
+  const selectedChatId = useChatStore((state) => state.selectedChatId)
+  const selectChat = useChatStore((state) => state.selectChat)
+  const clearSelectedChat = useChatStore((state) => state.clearSelectedChat)
   const queryClient = useQueryClient()
   const pageData = useChatsPageData(selectedChatId)
 
   const handleChatRemoved = useCallback(() => {
-    setSelectedChatId(undefined)
-  }, [])
+    clearSelectedChat()
+  }, [clearSelectedChat])
+
+  useEffect(() => () => clearSelectedChat(), [clearSelectedChat])
 
   const messageActions = useChatMessageActions({
     selectedChatId,
@@ -41,7 +46,7 @@ export default function ChatsPageContainer() {
 
   const handleSelectChat = useCallback(
     (chatId: string) => {
-      setSelectedChatId(chatId)
+      selectChat(chatId)
       queryClient.setQueryData<ChatDto[]>(
         queryKeys.chats.list(),
         (previous) => {
@@ -54,7 +59,7 @@ export default function ChatsPageContainer() {
         },
       )
     },
-    [queryClient],
+    [queryClient, selectChat],
   )
   const handleChatRemoval = useCallback(() => {
     const activeChatId = pageData.activeChat?.id
