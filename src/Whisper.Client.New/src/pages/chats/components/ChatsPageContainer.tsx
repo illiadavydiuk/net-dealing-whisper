@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { queryKeys } from '../../../shared/api/queryKeys'
 import { ChatSidebar } from './sidebar/ChatSidebar'
@@ -6,42 +6,38 @@ import { ChatWindow } from './chat-window/ChatWindow'
 import { useChatsPageData } from '../hooks/useChatsPageData'
 import { useChatMessageActions } from '../hooks/useChatMessageActions'
 import { useChatRealtime } from '../hooks/useChatRealtime'
+import { useChatStore } from '../stores/useChatStore'
 import type { ChatDto } from '../types/chat'
 
 export default function ChatsPageContainer() {
-  const [selectedChatId, setSelectedChatId] = useState<string>()
+  const selectedChatId = useChatStore((state) => state.selectedChatId)
+  const selectChat = useChatStore((state) => state.selectChat)
+  const clearSelectedChat = useChatStore((state) => state.clearSelectedChat)
   const queryClient = useQueryClient()
   const pageData = useChatsPageData(selectedChatId)
 
   const handleChatRemoved = useCallback(() => {
-    setSelectedChatId(undefined)
-  }, [])
+    clearSelectedChat()
+  }, [clearSelectedChat])
+
+  useEffect(() => () => clearSelectedChat(), [clearSelectedChat])
 
   const messageActions = useChatMessageActions({
     selectedChatId,
     refreshChats: pageData.refreshChats,
     onChatRemoved: handleChatRemoved,
   })
-  const removeChat = messageActions.removeChat
   const realtime = useChatRealtime({
     selectedChatId,
     messageHistory: pageData.messageHistory,
     refreshChats: pageData.refreshChats,
     getChatSharedKey: messageActions.getChatSharedKey,
   })
-
-  const partner = pageData.activeChatMembers.find(
-    (member) => member.id !== realtime.currentUserId,
-  )
-  const isPartnerTyping = useMemo(
-    () =>
-      partner ? realtime.typingUsers.has(partner.id.toLowerCase()) : false,
-    [partner, realtime.typingUsers],
-  )
+  const removeChat = messageActions.removeChat
 
   const handleSelectChat = useCallback(
     (chatId: string) => {
-      setSelectedChatId(chatId)
+      selectChat(chatId)
       queryClient.setQueryData<ChatDto[]>(
         queryKeys.chats.list(),
         (previous) => {
@@ -54,7 +50,7 @@ export default function ChatsPageContainer() {
         },
       )
     },
-    [queryClient],
+    [queryClient, selectChat],
   )
   const handleChatRemoval = useCallback(() => {
     const activeChatId = pageData.activeChat?.id
@@ -63,6 +59,15 @@ export default function ChatsPageContainer() {
     }
   }, [pageData.activeChat?.id, removeChat])
 
+  const partner = pageData.activeChatMembers.find(
+    (member) => member.id !== realtime.currentUserId,
+  )
+  const isPartnerTyping = useMemo(
+    () =>
+      partner ? realtime.typingUsers.has(partner.id.toLowerCase()) : false,
+    [partner, realtime.typingUsers],
+  )
+
   return (
     <>
       <ChatSidebar
@@ -70,8 +75,8 @@ export default function ChatsPageContainer() {
         activeUser={pageData.activeUser}
         onSelectChat={handleSelectChat}
         refreshChats={pageData.refreshChats}
-        activeChatId={selectedChatId}
         chatMembers={pageData.chatMembers}
+        activeChatId={selectedChatId}
       />
       {pageData.activeChat ? (
         <ChatWindow
@@ -79,13 +84,13 @@ export default function ChatsPageContainer() {
           messages={pageData.messages}
           decryptedMessages={realtime.decryptedMessages}
           currentUserId={realtime.currentUserId}
-          isPartnerTyping={isPartnerTyping}
+          activeChatMembers={pageData.activeChatMembers}
           onSendMessage={messageActions.sendMessage}
           onMessageEdit={messageActions.editMessage}
           onMessageRemove={messageActions.removeMessage}
           onMessageRead={messageActions.markMessageAsRead}
           onChatRemoval={handleChatRemoval}
-          activeChatMembers={pageData.activeChatMembers}
+          isPartnerTyping={isPartnerTyping}
         />
       ) : (
         <section

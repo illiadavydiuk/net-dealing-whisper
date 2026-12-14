@@ -1,62 +1,16 @@
-import { memo, useCallback, useRef, type PointerEvent } from 'react'
+import { memo, useCallback, useRef } from 'react'
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../../../../shared/components/dropdown-menu'
 import type { UserDto } from '../../../../shared/types/user'
-import { LogOut, User, type LucideIcon } from 'lucide-react'
+import { LogOut, User } from 'lucide-react'
 import { RemoteAvatar } from '../RemoteAvatar'
 import { AccountDialogs, type AccountDialogsHandle } from './AccountDialogs'
-
-const preventPointerFocus = (event: PointerEvent<HTMLElement>) => {
-  event.preventDefault()
-}
-
-const AccountMenuItemContent = memo(function AccountMenuItemContent({
-  icon: Icon,
-  label,
-}: {
-  icon: LucideIcon
-  label: string
-}) {
-  return (
-    <>
-      <Icon className="mr-2 h-4 w-4 text-[#348F96]" />
-      {label}
-    </>
-  )
-})
-
-const AccountMenuItem = memo(function AccountMenuItem({
-  icon: Icon,
-  label,
-  onSelect,
-  destructive = false,
-}: {
-  icon: LucideIcon
-  label: string
-  onSelect: () => void
-  destructive?: boolean
-}) {
-  return (
-    <DropdownMenuItem
-      onSelect={onSelect}
-      onPointerMove={preventPointerFocus}
-      onPointerLeave={preventPointerFocus}
-      className={
-        destructive
-          ? 'hover:bg-red-50 !text-red-600 cursor-pointer py-2.5 px-3 rounded-xl focus:bg-red-50 transition-colors'
-          : 'hover:bg-gray-50 cursor-pointer py-2.5 px-3 rounded-xl focus:bg-gray-50 transition-colors'
-      }
-    >
-      <AccountMenuItemContent icon={Icon} label={label} />
-    </DropdownMenuItem>
-  )
-})
+import { AccountMenuItem } from './AccountMenuItem'
 
 export const AccountMenu = memo(function AccountMenu({
   activeUser,

@@ -4,7 +4,7 @@ import { Loader2 } from 'lucide-react'
 import { getAuthErrorMessage, getFormStringValue } from '../helpers/authHelper'
 import { signUpFormSchema } from '../schemas/authSchemas'
 import { AuthService } from '../services/authService'
-import { Input } from '../../../shared/components/input'
+import { AuthTextField } from './AuthTextField'
 
 interface SubmissionState {
   isSubmitting: boolean
@@ -75,43 +75,27 @@ export const SignUp = () => {
           </div>
         )}
 
-        <label className="flex w-full flex-col gap-2">
-          <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-600">
-            Username
-          </span>
-          <Input
-            className="h-auto rounded-2xl border-gray-100 bg-gray-100 px-4 py-3.5 text-base font-medium text-slate-900 shadow-sm shadow-blue-900/5 transition-all duration-300 placeholder:text-gray-300 focus:border-[#348F96]/50 focus:bg-white focus:ring-4 focus:ring-[#348F96]/5 md:text-base"
-            name="username"
-            placeholder="your_whisper_name"
-            autoComplete="username"
-          />
-        </label>
-
-        <label className="flex w-full flex-col gap-2">
-          <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
-            Email Address
-          </span>
-          <Input
-            className="h-auto rounded-2xl border-gray-100 bg-gray-100 px-4 py-3.5 text-base font-medium text-slate-900 shadow-sm shadow-blue-900/5 transition-all duration-300 placeholder:text-gray-300 focus:border-[#348F96]/50 focus:bg-white focus:ring-4 focus:ring-[#348F96]/5 md:text-base"
-            type="email"
-            name="email"
-            placeholder="your@email.com"
-            autoComplete="email"
-          />
-        </label>
-
-        <label className="flex w-full flex-col gap-2">
-          <span className="ml-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">
-            Secure Password
-          </span>
-          <Input
-            className="h-auto rounded-2xl border-gray-100 bg-gray-100 px-4 py-3.5 text-base font-medium text-slate-900 shadow-sm shadow-blue-900/5 transition-all duration-300 placeholder:text-gray-300 focus:border-[#348F96]/50 focus:bg-white focus:ring-4 focus:ring-[#348F96]/5 md:text-base"
-            type="password"
-            name="password"
-            placeholder="••••••••"
-            autoComplete="new-password"
-          />
-        </label>
+        <AuthTextField
+          label="Username"
+          name="username"
+          placeholder="your_whisper_name"
+          autoComplete="username"
+          labelColor="slate-600"
+        />
+        <AuthTextField
+          label="Email Address"
+          name="email"
+          type="email"
+          placeholder="your@email.com"
+          autoComplete="email"
+        />
+        <AuthTextField
+          label="Secure Password"
+          name="password"
+          type="password"
+          placeholder="••••••••"
+          autoComplete="new-password"
+        />
 
         <button
           type="submit"
