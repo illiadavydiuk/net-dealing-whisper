@@ -32,7 +32,6 @@ export const UserSearch = memo(function UserSearch({
     enabled: submittedSearch.length > 0,
     staleTime: 30_000,
   })
-  const searchResults = userSearchQuery.data ?? []
 
   useEffect(() => {
     if (userSearchQuery.isError) {
@@ -61,6 +60,8 @@ export const UserSearch = memo(function UserSearch({
     },
     [isCreating, onCreateChat],
   )
+
+  const searchResults = userSearchQuery.data ?? []
 
   return (
     <search aria-label="Пошук користувачів" className="p-4 relative z-40">

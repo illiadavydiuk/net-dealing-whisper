@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { GifDto } from '../../types/gif'
 import agent from '../../../../shared/api/agent'
@@ -17,22 +17,23 @@ export const GifsModal = ({
   const [visibleGifCount, setVisibleGifCount] = useState(20)
   const viewportRef = useRef<HTMLDivElement>(null)
   const loadMoreRef = useRef<HTMLDivElement>(null)
-  const normalizedQuery = submittedQuery.trim()
   const gifsQuery = useQuery({
-    queryKey: normalizedQuery
-      ? queryKeys.gifs.search(normalizedQuery)
+    queryKey: submittedQuery.trim()
+      ? queryKeys.gifs.search(submittedQuery.trim())
       : queryKeys.gifs.trending,
     queryFn: ({ signal }) =>
-      normalizedQuery
-        ? agent.Gifs.getBySearch(normalizedQuery, signal)
+      submittedQuery.trim()
+        ? agent.Gifs.getBySearch(submittedQuery.trim(), signal)
         : agent.Gifs.getTrending(signal),
     enabled: isOpen,
     staleTime: 5 * 60_000,
   })
-  const response = gifsQuery.data
-  const gifs: GifDto[] = response?.result
-    ? response.data.data.map((item) => item.file.sm.gif)
-    : []
+  const gifs = useMemo<GifDto[]>(() => {
+    const response = gifsQuery.data
+    return response?.result
+      ? response.data.data.map((item) => item.file.sm.gif)
+      : []
+  }, [gifsQuery.data])
 
   useEffect(() => {
     const viewport = viewportRef.current
@@ -80,7 +81,7 @@ export const GifsModal = ({
           loadMoreRef={loadMoreRef}
           onSelect={onSelect}
           isLoading={gifsQuery.isPending}
-          hasError={gifsQuery.isError || !response?.result}
+          hasError={gifsQuery.isError || !gifsQuery.data?.result}
         />
       </div>
     </section>

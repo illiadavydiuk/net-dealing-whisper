@@ -28,12 +28,14 @@ export interface ChatWindowProps {
 
 export const ChatWindow = memo(function ChatWindow(props: ChatWindowProps) {
   const [infoChatId, setInfoChatId] = useState<string | null>(null)
-  const isInfoOpen = infoChatId === props.activeChat.id
+
   const handleShowInfo = useCallback(
     () => setInfoChatId(props.activeChat.id),
     [props.activeChat.id],
   )
   const handleCloseInfo = useCallback(() => setInfoChatId(null), [])
+
+  const isInfoOpen = infoChatId === props.activeChat.id
   const profileUser = props.activeChatMembers?.find(
     (member) => member.id !== props.currentUserId,
   )

@@ -21,9 +21,6 @@ export const ChangePasswordModal = ({
   const [submission, setSubmission] = useState<SubmissionState>({
     kind: 'idle',
   })
-  const isSubmitting = submission.kind === 'submitting'
-
-  if (!isOpen) return null
 
   const handleClose = () => {
     setSubmission({ kind: 'idle' })
@@ -66,6 +63,10 @@ export const ChangePasswordModal = ({
       })
     }
   }
+
+  const isSubmitting = submission.kind === 'submitting'
+
+  if (!isOpen) return null
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/30 p-4 backdrop-blur-sm">

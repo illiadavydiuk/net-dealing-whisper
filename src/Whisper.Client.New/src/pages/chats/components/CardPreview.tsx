@@ -15,8 +15,10 @@ export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
   const [isOpen, setIsOpen] = useState(false)
   const [isCopied, setIsCopied] = useState(false)
   const cardPreviewId = React.useId()
-
   const [coords, setCoords] = useState({ top: 0, left: 0 })
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const cardRef = useRef<HTMLElement>(null)
+
   const bin = cardNumber.replace(/\D/g, '').substring(0, 6)
   const cardQuery = useQuery({
     queryKey: queryKeys.enrichment.card(bin),
@@ -32,17 +34,12 @@ export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
     enabled: isOpen && Boolean(countryName),
     staleTime: 60 * 60_000,
   })
-  const data = cardQuery.data
-  const error = cardQuery.isError
-  const countryEmoji = emojiQuery.data?.[0]?.character ?? '❓'
+
   useEffect(() => {
     if (cardQuery.isError) {
       console.error('Enrichment error', cardQuery.error)
     }
   }, [cardQuery.error, cardQuery.isError])
-
-  const triggerRef = useRef<HTMLButtonElement>(null)
-  const cardRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -83,6 +80,10 @@ export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
     setIsCopied(true)
     setTimeout(() => setIsCopied(false), 2000)
   }
+
+  const data = cardQuery.data
+  const error = cardQuery.isError
+  const countryEmoji = emojiQuery.data?.[0]?.character ?? '❓'
 
   return (
     <span className="inline-block relative">

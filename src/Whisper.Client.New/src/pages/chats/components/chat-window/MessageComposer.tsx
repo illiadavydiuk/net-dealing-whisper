@@ -46,8 +46,6 @@ export const MessageComposer = memo(
       const sendButtonRef = useRef<HTMLButtonElement>(null)
       const fileInputRef = useRef<HTMLInputElement>(null)
       const draftRef = useRef<MessageComposerHandle>(null)
-      pendingAttachmentsRef.current = pendingAttachments
-      isUploadingRef.current = isUploading
 
       useImperativeHandle(
         ref,
@@ -114,6 +112,9 @@ export const MessageComposer = memo(
       const clearAttachments = useCallback(() => {
         setPendingAttachments([])
       }, [])
+
+      pendingAttachmentsRef.current = pendingAttachments
+      isUploadingRef.current = isUploading
 
       return (
         <form

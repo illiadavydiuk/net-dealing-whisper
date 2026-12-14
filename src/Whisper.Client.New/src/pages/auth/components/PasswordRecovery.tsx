@@ -43,8 +43,6 @@ export const PasswordRecovery = ({
     notice: null,
   })
   const formRef = useRef<HTMLFormElement>(null)
-  const isSubmitting = status.isSubmitting
-  const { step } = view
 
   const handleRequestCode = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -142,6 +140,9 @@ export const PasswordRecovery = ({
     }))
     setStatus({ isSubmitting: false, error: null, notice: null })
   }
+
+  const isSubmitting = status.isSubmitting
+  const { step } = view
 
   return (
     <div className="w-full space-y-4">

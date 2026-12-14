@@ -33,10 +33,6 @@ export const MessageList = memo(function MessageList({
 }: MessageListProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const readMessageIds = useRef(new Set<string>())
-  const messagesById = new Map(messages.map((message) => [message.id, message]))
-  const membersById = new Map(
-    (activeChatMembers ?? []).map((member) => [member.id, member]),
-  )
 
   useEffect(() => {
     for (const message of messages) {
@@ -64,6 +60,11 @@ export const MessageList = memo(function MessageList({
 
     return () => clearTimeout(timer)
   }, [messages, isPartnerTyping])
+
+  const messagesById = new Map(messages.map((message) => [message.id, message]))
+  const membersById = new Map(
+    (activeChatMembers ?? []).map((member) => [member.id, member]),
+  )
 
   return (
     <section aria-label="Повідомлення чату" className="flex-1 min-h-0 relative">

@@ -40,13 +40,6 @@ export const ChatWindowContent = memo(function ChatWindowContent({
     composerChatIdRef.current = activeChat.id
   }, [activeChat.id])
 
-  const partner = activeChatMembers?.find(
-    (member) => member.id !== currentUserId,
-  )
-  const chatDisplayName = activeChat.isGroup
-    ? activeChat.name
-    : partner?.displayName || partner?.username || '?'
-
   const handleReply = useCallback((messageId: string) => {
     setReplyingMessageId(messageId)
   }, [])
@@ -55,6 +48,13 @@ export const ChatWindowContent = memo(function ChatWindowContent({
     setEditedMessageId(message.id)
     composerRef.current?.setValue(content)
   }, [])
+
+  const partner = activeChatMembers?.find(
+    (member) => member.id !== currentUserId,
+  )
+  const chatDisplayName = activeChat.isGroup
+    ? activeChat.name
+    : partner?.displayName || partner?.username || '?'
 
   if (!activeChat.id) {
     return (

@@ -66,7 +66,6 @@ export const ComposerDraft = memo(
       const typingChatIdRef = useRef<string | null>(null)
       const messageInputRef = useRef<HTMLTextAreaElement>(null)
       const attachmentsRef = useRef(attachments)
-      attachmentsRef.current = attachments
       const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
         null,
       )
@@ -182,6 +181,8 @@ export const ComposerDraft = memo(
           updateInputText,
         ],
       )
+
+      attachmentsRef.current = attachments
 
       useImperativeHandle(
         ref,

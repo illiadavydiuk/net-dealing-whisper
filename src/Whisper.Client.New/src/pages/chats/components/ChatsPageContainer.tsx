@@ -27,22 +27,13 @@ export default function ChatsPageContainer() {
     refreshChats: pageData.refreshChats,
     onChatRemoved: handleChatRemoved,
   })
-  const removeChat = messageActions.removeChat
   const realtime = useChatRealtime({
     selectedChatId,
     messageHistory: pageData.messageHistory,
     refreshChats: pageData.refreshChats,
     getChatSharedKey: messageActions.getChatSharedKey,
   })
-
-  const partner = pageData.activeChatMembers.find(
-    (member) => member.id !== realtime.currentUserId,
-  )
-  const isPartnerTyping = useMemo(
-    () =>
-      partner ? realtime.typingUsers.has(partner.id.toLowerCase()) : false,
-    [partner, realtime.typingUsers],
-  )
+  const removeChat = messageActions.removeChat
 
   const handleSelectChat = useCallback(
     (chatId: string) => {
@@ -67,6 +58,15 @@ export default function ChatsPageContainer() {
       return removeChat(activeChatId)
     }
   }, [pageData.activeChat?.id, removeChat])
+
+  const partner = pageData.activeChatMembers.find(
+    (member) => member.id !== realtime.currentUserId,
+  )
+  const isPartnerTyping = useMemo(
+    () =>
+      partner ? realtime.typingUsers.has(partner.id.toLowerCase()) : false,
+    [partner, realtime.typingUsers],
+  )
 
   return (
     <>
