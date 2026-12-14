@@ -7,29 +7,17 @@ import {
   type KeyboardEvent,
 } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Loader2, Search } from 'lucide-react'
 import agent from '../../../../shared/api/agent'
 import { queryKeys } from '../../../../shared/api/queryKeys'
 import { Input } from '../../../../shared/components/input'
 import { parseChatRecipientList } from '../../helpers/chatHelper'
 import type { ChatRecipient } from '../../types/chat'
+import { SearchStatusIcon } from './SearchStatusIcon'
 import { UserSearchResults } from './UserSearchResults'
 
 interface UserSearchProps {
   onCreateChat: (user: ChatRecipient) => Promise<boolean>
 }
-
-const SearchStatusIcon = memo(function SearchStatusIcon({
-  isSearching,
-}: {
-  isSearching: boolean
-}) {
-  return isSearching ? (
-    <Loader2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#348F96] animate-spin" />
-  ) : (
-    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 transition-colors group-focus-within:text-[#348F96]" />
-  )
-})
 
 export const UserSearch = memo(function UserSearch({
   onCreateChat,
