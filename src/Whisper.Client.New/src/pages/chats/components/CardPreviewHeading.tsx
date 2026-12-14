@@ -4,16 +4,16 @@ interface CardPreviewHeadingProps {
   bankName: string | undefined
   scheme: string | undefined
   type: string | undefined
-  hasError: boolean
   onClose: () => void
+  hasError: boolean
 }
 
 export function CardPreviewHeading({
   bankName,
   scheme,
   type,
-  hasError,
   onClose,
+  hasError,
 }: CardPreviewHeadingProps) {
   return (
     <div className="flex justify-between items-start">

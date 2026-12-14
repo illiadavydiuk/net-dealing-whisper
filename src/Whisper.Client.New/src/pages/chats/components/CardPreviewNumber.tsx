@@ -4,14 +4,14 @@ import { Button } from '../../../shared/components/button'
 
 interface CardPreviewNumberProps {
   cardNumber: string
-  isCopied: boolean
   onCopy: (event: MouseEvent) => void
+  isCopied: boolean
 }
 
 export function CardPreviewNumber({
   cardNumber,
-  isCopied,
   onCopy,
+  isCopied,
 }: CardPreviewNumberProps) {
   return (
     <div className="flex items-center justify-between bg-slate-100/50 p-3 rounded-xl border border-slate-200/50">

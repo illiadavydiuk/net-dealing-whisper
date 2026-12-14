@@ -5,15 +5,15 @@ import { Button } from '../../../../shared/components/button'
 interface EmojiCategoryButtonProps {
   category: string
   icon: LucideIcon
-  isSelected: boolean
   onSelect: (category: string) => void
+  isSelected: boolean
 }
 
 export const EmojiCategoryButton = memo(function EmojiCategoryButton({
   category,
   icon: Icon,
-  isSelected,
   onSelect,
+  isSelected,
 }: EmojiCategoryButtonProps) {
   return (
     <Button

@@ -4,16 +4,16 @@ import { ExpansionButton } from './ExpansionButton'
 
 interface MarkdownInputProps {
   defaultValue?: string
+  placeholder?: string
   onChange: (val: string) => void
   onKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void
-  placeholder?: string
   disabled?: boolean
 }
 
 export const MarkdownInput = forwardRef<
   HTMLTextAreaElement,
   MarkdownInputProps
->(({ defaultValue, onChange, onKeyDown, placeholder, disabled }, ref) => {
+>(({ defaultValue, placeholder, onChange, onKeyDown, disabled }, ref) => {
   const [isExpanded, setIsExpanded] = useState(false)
   const toggleExpanded = useCallback(
     () => setIsExpanded((expanded) => !expanded),

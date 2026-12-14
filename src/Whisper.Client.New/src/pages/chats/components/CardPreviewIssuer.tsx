@@ -1,15 +1,15 @@
 interface CardPreviewIssuerProps {
-  hasError: boolean
   countryName: string | undefined
   brand: string
   countryEmoji: string
+  hasError: boolean
 }
 
 export function CardPreviewIssuer({
-  hasError,
   countryName,
   brand,
   countryEmoji,
+  hasError,
 }: CardPreviewIssuerProps) {
   return hasError ? (
     <div className="pt-2 border-t border-slate-100">

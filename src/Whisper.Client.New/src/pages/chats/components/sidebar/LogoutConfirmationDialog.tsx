@@ -7,13 +7,13 @@ import { clearAuthData, wipeLocalData } from '../../../../shared/api/db'
 import ChatSocketService from '../../services/ChatSocketService'
 
 interface LogoutConfirmationDialogProps {
-  isOpen: boolean
   onClose: () => void
+  isOpen: boolean
 }
 
 export function LogoutConfirmationDialog({
-  isOpen,
   onClose,
+  isOpen,
 }: LogoutConfirmationDialogProps) {
   const [shouldWipe, setShouldWipe] = useState(false)
 

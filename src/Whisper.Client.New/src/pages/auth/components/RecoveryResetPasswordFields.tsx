@@ -3,14 +3,14 @@ import { AuthTextField } from './AuthTextField'
 
 interface RecoveryResetPasswordFieldsProps {
   email: string
-  isSubmitting: boolean
   onRequestAnotherCode: () => void
+  isSubmitting: boolean
 }
 
 export function RecoveryResetPasswordFields({
   email,
-  isSubmitting,
   onRequestAnotherCode,
+  isSubmitting,
 }: RecoveryResetPasswordFieldsProps) {
   return (
     <>

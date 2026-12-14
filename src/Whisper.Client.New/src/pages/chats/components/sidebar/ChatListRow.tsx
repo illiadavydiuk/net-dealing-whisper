@@ -6,15 +6,15 @@ import { RemoteAvatar } from '../RemoteAvatar'
 interface ChatListRowProps {
   chat: ChatDto
   chatMember: UserDto | undefined
-  isActive: boolean
   onSelectChat: (id: string) => void
+  isActive: boolean
 }
 
 export const ChatListRow = memo(function ChatListRow({
   chat,
   chatMember,
-  isActive,
   onSelectChat,
+  isActive,
 }: ChatListRowProps) {
   const chatDisplayName = chat.isGroup
     ? chat.name

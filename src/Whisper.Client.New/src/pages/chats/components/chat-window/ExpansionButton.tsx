@@ -3,13 +3,13 @@ import { Maximize2, Minimize2 } from 'lucide-react'
 import { Button } from '../../../../shared/components/button'
 
 interface ExpansionButtonProps {
-  isExpanded: boolean
   onToggle: () => void
+  isExpanded: boolean
 }
 
 export const ExpansionButton = memo(function ExpansionButton({
-  isExpanded,
   onToggle,
+  isExpanded,
 }: ExpansionButtonProps) {
   return (
     <Button

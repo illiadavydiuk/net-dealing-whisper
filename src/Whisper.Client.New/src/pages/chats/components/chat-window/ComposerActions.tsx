@@ -34,11 +34,11 @@ export const ComposerActions = memo(function ComposerActions({
       <div className="relative">
         <div className="absolute bottom-10 -left-[448px]">
           <GifsModal
-            isOpen={isGifsModalOpen}
             onSelect={(gifLink) => {
               setIsGifsModalOpen(false)
               onSendGif(gifLink)
             }}
+            isOpen={isGifsModalOpen}
           />
         </div>
       </div>
@@ -58,11 +58,11 @@ export const ComposerActions = memo(function ComposerActions({
       <div className="relative">
         <div className="absolute bottom-10 -left-[448px]">
           <EmojiModal
-            isOpen={isEmojiModalOpen}
             onSelect={(emoji) => {
               setIsEmojiModalOpen(false)
               if (emoji) onAddEmoji(emoji)
             }}
+            isOpen={isEmojiModalOpen}
           />
         </div>
       </div>

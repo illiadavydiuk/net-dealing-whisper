@@ -5,19 +5,19 @@ import type { MessageDto } from '../../types/chat'
 interface MessageActionsProps {
   message: MessageDto
   plainText: string | undefined
-  isMine: boolean
   onReply: (messageId: string) => void
   onEdit: (message: MessageDto, content: string) => void
   onRemove: (messageId: string) => void
+  isMine: boolean
 }
 
 export function MessageActions({
   message,
   plainText,
-  isMine,
   onReply,
   onEdit,
   onRemove,
+  isMine,
 }: MessageActionsProps) {
   return isMine ? (
     <div className="absolute hidden group-hover:flex group-focus-within:flex -top-9 right-0 h-10 pb-2">

@@ -9,13 +9,13 @@ interface MessageListProps {
   messages: MessageDto[]
   decryptedMessages: Record<string, string>
   currentUserId: string | null
-  isPartnerTyping: boolean
   activeChatMembers?: UserDto[]
-  replyingMessageId: string | null
   onMessageRead: (messageId: string) => void
   onReply: (messageId: string) => void
   onEdit: (message: MessageDto, content: string) => void
   onRemove: (messageId: string) => void
+  replyingMessageId: string | null
+  isPartnerTyping: boolean
 }
 
 export const MessageList = memo(function MessageList({
@@ -23,13 +23,13 @@ export const MessageList = memo(function MessageList({
   messages,
   decryptedMessages,
   currentUserId,
-  isPartnerTyping,
   activeChatMembers,
-  replyingMessageId,
   onMessageRead,
   onReply,
   onEdit,
   onRemove,
+  replyingMessageId,
+  isPartnerTyping,
 }: MessageListProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const readMessageIds = useRef(new Set<string>())

@@ -28,8 +28,8 @@ export const MessageComposer = memo(
       {
         chatIdRef,
         editedMessageId,
-        onEditedMessageIdChange,
         replyingMessageId,
+        onEditedMessageIdChange,
         onReplyingMessageIdChange,
         onSendMessage,
         onMessageEdit,
@@ -153,15 +153,15 @@ export const MessageComposer = memo(
               ref={draftRef}
               chatIdRef={chatIdRef}
               editedMessageId={editedMessageId}
-              onEditedMessageIdChange={onEditedMessageIdChange}
               replyingMessageId={replyingMessageId}
+              attachments={pendingAttachments}
+              onEditedMessageIdChange={onEditedMessageIdChange}
               onReplyingMessageIdChange={onReplyingMessageIdChange}
               onSendMessage={onSendMessage}
               onMessageEdit={onMessageEdit}
-              attachments={pendingAttachments}
               clearAttachments={clearAttachments}
-              isUploading={isUploading}
               onDraftAvailabilityChange={handleDraftAvailabilityChange}
+              isUploading={isUploading}
             />
             <ComposerActions
               onAddEmoji={handleAddEmoji}

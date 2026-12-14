@@ -117,12 +117,12 @@ export const CardPreview = ({ cardNumber }: CardPreviewProps) => {
           >
             <CardPreviewContent
               data={data}
-              error={error}
               cardNumber={cardNumber}
               countryEmoji={countryEmoji}
-              isCopied={isCopied}
               onClose={() => setIsOpen(false)}
               onCopy={handleCopy}
+              error={error}
+              isCopied={isCopied}
             />
           </section>,
           document.body,

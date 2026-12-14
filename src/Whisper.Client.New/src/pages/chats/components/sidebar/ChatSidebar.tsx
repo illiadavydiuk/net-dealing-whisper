@@ -12,8 +12,8 @@ interface ChatSidebarProps {
   activeUser: UserDto | undefined
   onSelectChat: (id: string) => void
   refreshChats: () => Promise<void>
-  activeChatId: string | undefined
   chatMembers: Record<string, UserDto[]> | undefined
+  activeChatId: string | undefined
 }
 
 export const ChatSidebar = memo(function ChatSidebar({
@@ -21,8 +21,8 @@ export const ChatSidebar = memo(function ChatSidebar({
   activeUser,
   onSelectChat,
   refreshChats,
-  activeChatId,
   chatMembers,
+  activeChatId,
 }: ChatSidebarProps) {
   const handleCreateChat = useCreateChat(refreshChats)
 
@@ -50,9 +50,9 @@ export const ChatSidebar = memo(function ChatSidebar({
         <ChatList
           chats={chats}
           activeUser={activeUser}
-          activeChatId={activeChatId}
           chatMembers={chatMembers}
           onSelectChat={onSelectChat}
+          activeChatId={activeChatId}
         />
       </nav>
 

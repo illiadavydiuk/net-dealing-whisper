@@ -3,23 +3,23 @@ import type { GifDto } from '../../types/gif'
 import { ScrollArea } from 'radix-ui'
 
 interface GifResultsProps {
-  isLoading: boolean
-  hasError: boolean
   gifs: GifDto[]
   visibleGifCount: number
   viewportRef: RefObject<HTMLDivElement | null>
   loadMoreRef: RefObject<HTMLDivElement | null>
   onSelect: (gifLink: string) => void
+  isLoading: boolean
+  hasError: boolean
 }
 
 export function GifResults({
-  isLoading,
-  hasError,
   gifs,
   visibleGifCount,
   viewportRef,
   loadMoreRef,
   onSelect,
+  isLoading,
+  hasError,
 }: GifResultsProps) {
   if (isLoading) {
     return (

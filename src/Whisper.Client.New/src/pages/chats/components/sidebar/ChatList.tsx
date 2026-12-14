@@ -7,17 +7,17 @@ import { ChatListRow } from './ChatListRow'
 interface ChatListProps {
   chats: ChatDto[]
   activeUser: UserDto | undefined
-  activeChatId: string | undefined
   chatMembers: Record<string, UserDto[]> | undefined
   onSelectChat: (id: string) => void
+  activeChatId: string | undefined
 }
 
 export const ChatList = memo(function ChatList({
   chats,
   activeUser,
-  activeChatId,
   chatMembers,
   onSelectChat,
+  activeChatId,
 }: ChatListProps) {
   return (
     <ScrollArea className="flex-1 px-2">
@@ -34,8 +34,8 @@ export const ChatList = memo(function ChatList({
               key={chat.id}
               chat={chat}
               chatMember={chatMember ?? undefined}
-              isActive={activeChatId === chat.id}
               onSelectChat={onSelectChat}
+              isActive={activeChatId === chat.id}
             />
           )
         })}

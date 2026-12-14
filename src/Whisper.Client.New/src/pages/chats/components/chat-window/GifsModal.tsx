@@ -7,11 +7,11 @@ import { GifResults } from './GifResults'
 import { GifSearchHeader } from './GifSearchHeader'
 
 export const GifsModal = ({
-  isOpen,
   onSelect,
+  isOpen,
 }: {
-  isOpen: boolean
   onSelect: (gifLink: string) => void
+  isOpen: boolean
 }) => {
   const [submittedQuery, setSubmittedQuery] = useState('')
   const [visibleGifCount, setVisibleGifCount] = useState(20)
@@ -74,13 +74,13 @@ export const GifsModal = ({
           onClose={() => onSelect('')}
         />
         <GifResults
-          isLoading={gifsQuery.isPending}
-          hasError={gifsQuery.isError || !response?.result}
           gifs={gifs}
           visibleGifCount={visibleGifCount}
           viewportRef={viewportRef}
           loadMoreRef={loadMoreRef}
           onSelect={onSelect}
+          isLoading={gifsQuery.isPending}
+          hasError={gifsQuery.isError || !response?.result}
         />
       </div>
     </section>

@@ -7,8 +7,8 @@ import type {
 export interface MessageComposerProps {
   chatIdRef: RefObject<string>
   editedMessageId: string | null
-  onEditedMessageIdChange: (id: string | null) => void
   replyingMessageId: string | null
+  onEditedMessageIdChange: (id: string | null) => void
   onReplyingMessageIdChange: (id: string | null) => void
   onSendMessage: (
     content: string,
@@ -32,6 +32,6 @@ export interface MessageComposerHandle {
 export interface ComposerDraftProps extends MessageComposerProps {
   attachments: UploadedChatAttachment[]
   clearAttachments: () => void
-  isUploading: boolean
   onDraftAvailabilityChange: (canSend: boolean) => void
+  isUploading: boolean
 }

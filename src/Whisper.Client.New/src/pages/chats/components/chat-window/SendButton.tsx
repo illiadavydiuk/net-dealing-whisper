@@ -3,13 +3,13 @@ import { SendHorizonal } from 'lucide-react'
 import { Button } from '../../../../shared/components/button'
 
 interface SendButtonProps {
-  disabled: boolean
   buttonRef: RefObject<HTMLButtonElement | null>
+  disabled: boolean
 }
 
 export const SendButton = memo(function SendButton({
-  disabled,
   buttonRef,
+  disabled,
 }: SendButtonProps) {
   return (
     <Button

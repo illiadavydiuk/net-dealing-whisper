@@ -3,21 +3,21 @@ import type { EmojiDto } from '../../types/emoji'
 import { ScrollArea } from 'radix-ui'
 
 interface EmojiResultsProps {
-  isLoading: boolean
-  hasError: boolean
   activeCategory: string | undefined
   categories: string[]
   emojis: EmojiDto[]
   onSelect: (emoji: string) => void
+  isLoading: boolean
+  hasError: boolean
 }
 
 export function EmojiResults({
-  isLoading,
-  hasError,
   activeCategory,
   categories,
   emojis,
   onSelect,
+  isLoading,
+  hasError,
 }: EmojiResultsProps) {
   if (isLoading) {
     return (

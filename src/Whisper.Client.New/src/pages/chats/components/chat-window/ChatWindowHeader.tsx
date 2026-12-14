@@ -5,17 +5,17 @@ import { RemoteAvatar } from '../RemoteAvatar'
 interface ChatWindowHeaderProps {
   chatDisplayName: string
   avatarLink?: string
-  isPartnerTyping: boolean
   onShowInfo: () => void
   onRemoveChat: () => void
+  isPartnerTyping: boolean
 }
 
 export function ChatWindowHeader({
   chatDisplayName,
   avatarLink,
-  isPartnerTyping,
   onShowInfo,
   onRemoveChat,
+  isPartnerTyping,
 }: ChatWindowHeaderProps) {
   return (
     <header className="h-16 flex-none border-b border-gray-100 flex items-center justify-between px-6 bg-white z-10 shadow-sm">

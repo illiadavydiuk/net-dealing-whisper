@@ -10,11 +10,11 @@ interface MessageRowProps {
   plainText: string | undefined
   parentMessagePlainText: string | undefined
   parentMessageOwnerName: string | undefined
-  isMine: boolean
-  isReplying: boolean
   onReply: (messageId: string) => void
   onEdit: (message: MessageDto, content: string) => void
   onRemove: (messageId: string) => void
+  isMine: boolean
+  isReplying: boolean
 }
 
 export const MessageRow = memo(function MessageRow({
@@ -22,11 +22,11 @@ export const MessageRow = memo(function MessageRow({
   plainText,
   parentMessagePlainText,
   parentMessageOwnerName,
-  isMine,
-  isReplying,
   onReply,
   onEdit,
   onRemove,
+  isMine,
+  isReplying,
 }: MessageRowProps) {
   return (
     <li
@@ -48,10 +48,10 @@ export const MessageRow = memo(function MessageRow({
         <MessageActions
           message={message}
           plainText={plainText}
-          isMine={isMine}
           onReply={onReply}
           onEdit={onEdit}
           onRemove={onRemove}
+          isMine={isMine}
         />
 
         {message.parentMessageId &&

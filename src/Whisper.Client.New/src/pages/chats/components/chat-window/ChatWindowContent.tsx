@@ -13,17 +13,17 @@ interface ChatWindowContentProps extends ChatWindowProps {
 
 export const ChatWindowContent = memo(function ChatWindowContent({
   activeChat,
-  onShowInfo,
   messages,
   decryptedMessages,
+  currentUserId,
+  activeChatMembers,
   onSendMessage,
   onMessageEdit,
   onMessageRemove,
   onMessageRead,
   onChatRemoval,
-  currentUserId,
+  onShowInfo,
   isPartnerTyping,
-  activeChatMembers,
 }: ChatWindowContentProps) {
   const [editedMessageId, setEditedMessageId] = useState<string | null>(null)
   const [replyingMessageId, setReplyingMessageId] = useState<string | null>(
@@ -77,9 +77,9 @@ export const ChatWindowContent = memo(function ChatWindowContent({
       <ChatWindowHeader
         chatDisplayName={chatDisplayName}
         avatarLink={partner?.pfpLink || undefined}
-        isPartnerTyping={isPartnerTyping}
         onShowInfo={onShowInfo}
         onRemoveChat={() => setIsConfirmModalOpen(true)}
+        isPartnerTyping={isPartnerTyping}
       />
 
       <ConfirmModal
@@ -97,13 +97,13 @@ export const ChatWindowContent = memo(function ChatWindowContent({
         messages={messages}
         decryptedMessages={decryptedMessages}
         currentUserId={currentUserId}
-        isPartnerTyping={isPartnerTyping}
         activeChatMembers={activeChatMembers}
-        replyingMessageId={replyingMessageId}
         onMessageRead={onMessageRead}
         onReply={handleReply}
         onEdit={handleEdit}
         onRemove={onMessageRemove}
+        replyingMessageId={replyingMessageId}
+        isPartnerTyping={isPartnerTyping}
       />
 
       <MessageComposer

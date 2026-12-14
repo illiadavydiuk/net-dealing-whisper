@@ -75,8 +75,8 @@ export default function ChatsPageContainer() {
         activeUser={pageData.activeUser}
         onSelectChat={handleSelectChat}
         refreshChats={pageData.refreshChats}
-        activeChatId={selectedChatId}
         chatMembers={pageData.chatMembers}
+        activeChatId={selectedChatId}
       />
       {pageData.activeChat ? (
         <ChatWindow
@@ -84,13 +84,13 @@ export default function ChatsPageContainer() {
           messages={pageData.messages}
           decryptedMessages={realtime.decryptedMessages}
           currentUserId={realtime.currentUserId}
-          isPartnerTyping={isPartnerTyping}
+          activeChatMembers={pageData.activeChatMembers}
           onSendMessage={messageActions.sendMessage}
           onMessageEdit={messageActions.editMessage}
           onMessageRemove={messageActions.removeMessage}
           onMessageRead={messageActions.markMessageAsRead}
           onChatRemoval={handleChatRemoval}
-          activeChatMembers={pageData.activeChatMembers}
+          isPartnerTyping={isPartnerTyping}
         />
       ) : (
         <section

@@ -8,6 +8,8 @@ export interface ChatWindowProps {
   activeChat: ChatDto
   messages: MessageDto[]
   decryptedMessages: Record<string, string>
+  currentUserId: string | null
+  activeChatMembers?: UserDto[]
   onSendMessage: (
     content: string,
     parentMessageId: string | null,
@@ -21,9 +23,7 @@ export interface ChatWindowProps {
   onMessageRemove: (id: string) => void | Promise<void>
   onMessageRead: (id: string) => void | Promise<void>
   onChatRemoval: () => void | Promise<void>
-  currentUserId: string | null
   isPartnerTyping: boolean
-  activeChatMembers?: UserDto[]
 }
 
 export const ChatWindow = memo(function ChatWindow(props: ChatWindowProps) {

@@ -7,11 +7,11 @@ import { EmojiCategoryPicker } from './EmojiCategoryPicker'
 import { EmojiResults } from './EmojiResults'
 
 export const EmojiModal = ({
-  isOpen,
   onSelect,
+  isOpen,
 }: {
-  isOpen: boolean
   onSelect: (emoji: string) => void
+  isOpen: boolean
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const emojiQuery = useQuery({
@@ -46,17 +46,17 @@ export const EmojiModal = ({
       <div className="w-full">
         <EmojiCategoryPicker
           categories={categories}
-          activeCategory={activeCategory}
           onSelectCategory={setSelectedCategory}
           onClose={() => onSelect('')}
+          activeCategory={activeCategory}
         />
         <EmojiResults
-          isLoading={emojiQuery.isPending}
-          hasError={emojiQuery.isError}
           activeCategory={activeCategory}
           categories={categories}
           emojis={categoryEmojis}
           onSelect={onSelect}
+          isLoading={emojiQuery.isPending}
+          hasError={emojiQuery.isError}
         />
       </div>
     </section>

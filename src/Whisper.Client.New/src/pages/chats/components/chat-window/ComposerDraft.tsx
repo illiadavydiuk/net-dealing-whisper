@@ -50,15 +50,15 @@ export const ComposerDraft = memo(
       {
         chatIdRef,
         editedMessageId,
-        onEditedMessageIdChange,
         replyingMessageId,
+        attachments,
+        onEditedMessageIdChange,
         onReplyingMessageIdChange,
         onSendMessage,
         onMessageEdit,
-        attachments,
         clearAttachments,
-        isUploading,
         onDraftAvailabilityChange,
+        isUploading,
       },
       ref,
     ) {

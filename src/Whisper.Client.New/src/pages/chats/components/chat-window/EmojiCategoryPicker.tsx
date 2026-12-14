@@ -29,16 +29,16 @@ const categoryIcons: Record<string, LucideIcon> = {
 
 interface EmojiCategoryPickerProps {
   categories: string[]
-  activeCategory: string | undefined
   onSelectCategory: (category: string) => void
   onClose: () => void
+  activeCategory: string | undefined
 }
 
 export function EmojiCategoryPicker({
   categories,
-  activeCategory,
   onSelectCategory,
   onClose,
+  activeCategory,
 }: EmojiCategoryPickerProps) {
   return (
     <div className="mb-1 flex items-center">
@@ -55,8 +55,8 @@ export function EmojiCategoryPicker({
               key={category}
               category={category}
               icon={Icon}
-              isSelected={activeCategory === category}
               onSelect={onSelectCategory}
+              isSelected={activeCategory === category}
             />
           )
         })}

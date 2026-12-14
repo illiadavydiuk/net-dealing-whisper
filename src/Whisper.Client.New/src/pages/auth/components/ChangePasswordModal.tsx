@@ -7,16 +7,16 @@ import { Button } from '../../../shared/components/button'
 import { AuthTextField } from './AuthTextField'
 
 interface ChangePasswordModalProps {
-  isOpen: boolean
   onClose: () => void
+  isOpen: boolean
 }
 
 type SubmissionState =
   { kind: 'idle' } | { kind: 'submitting' } | { kind: 'error'; message: string }
 
 export const ChangePasswordModal = ({
-  isOpen,
   onClose,
+  isOpen,
 }: ChangePasswordModalProps) => {
   const [submission, setSubmission] = useState<SubmissionState>({
     kind: 'idle',

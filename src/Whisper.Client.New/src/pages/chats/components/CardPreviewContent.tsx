@@ -6,22 +6,22 @@ import { CardPreviewNumber } from './CardPreviewNumber'
 
 interface CardPreviewContentProps {
   data: BinlistResponseDto | undefined
-  error: boolean
   cardNumber: string
   countryEmoji: string
-  isCopied: boolean
   onClose: () => void
   onCopy: (event: MouseEvent) => void
+  error: boolean
+  isCopied: boolean
 }
 
 export function CardPreviewContent({
   data,
-  error,
   cardNumber,
   countryEmoji,
-  isCopied,
   onClose,
   onCopy,
+  error,
+  isCopied,
 }: CardPreviewContentProps) {
   return (
     <>
@@ -34,13 +34,13 @@ export function CardPreviewContent({
           bankName={data?.bank?.name}
           scheme={data?.scheme}
           type={data?.type}
-          hasError={error}
           onClose={onClose}
+          hasError={error}
         />
         <CardPreviewNumber
           cardNumber={cardNumber}
-          isCopied={isCopied}
           onCopy={onCopy}
+          isCopied={isCopied}
         />
         <CardPreviewIssuer
           hasError={error}
