@@ -51,10 +51,8 @@ export const MessageComposer = memo(
             event.preventDefault()
             draftRef.current?.send()
           }}
-          className="flex-none p-4 bg-white border-t border-gray-100 flex flex-col gap-2"
+          className="order-3 flex-none p-4 bg-white border-t border-gray-100 flex flex-col gap-2"
         >
-          <PendingAttachments />
-
           <div className="max-w-3xl mx-auto w-full flex gap-1 items-center bg-gray-50 p-1.5 rounded-2xl border border-gray-200 focus-within:border-[#348F96]/40 focus-within:ring-4 focus-within:ring-[#348F96]/5 transition-all duration-300">
             <input
               id="chat-attachments"
@@ -68,14 +66,14 @@ export const MessageComposer = memo(
             <label className="sr-only" htmlFor="chat-attachments">
               Додати вкладення
             </label>
-            <AttachmentButton
-              inputRef={composerState.fileInputRef}
-              isUploading={composerState.isUploading}
-            />
             <label className="sr-only" htmlFor="chat-message-input">
               Повідомлення
             </label>
             <ComposerDraft ref={draftRef} />
+            <AttachmentButton
+              inputRef={composerState.fileInputRef}
+              isUploading={composerState.isUploading}
+            />
             <ComposerActions
               onAddEmoji={handleAddEmoji}
               onSendGif={handleSendGif}
@@ -83,6 +81,7 @@ export const MessageComposer = memo(
             <SendButton />
           </div>
         </form>
+        <PendingAttachments className="order-2" />
       </ComposerStateContext.Provider>
     )
   }),

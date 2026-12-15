@@ -96,9 +96,9 @@ export const ChatWindowContent = memo(function ChatWindowContent({
         details={`Deleting the chat with ${chatDisplayName} cannot be undone. Are you sure?`}
       />
 
-      <MessageList onEdit={handleEdit} />
-
       <MessageComposer ref={composerRef} />
+
+      <MessageList onEdit={handleEdit} />
     </section>
   )
 })

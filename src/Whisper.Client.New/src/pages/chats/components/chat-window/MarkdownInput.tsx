@@ -33,6 +33,7 @@ export const MarkdownInput = forwardRef<
         className="flex-1 resize-none border-none bg-transparent focus:outline-none focus:ring-0 text-[#111] placeholder:text-gray-400 font-medium text-sm py-2 pl-3 pr-10 max-h-56 overflow-y-auto leading-relaxed"
         placeholder={placeholder}
         aria-label="Повідомлення"
+        aria-description="Якщо поле порожнє, натисніть стрілку вгору, щоб перейти до останнього повідомлення. Стрілками вгору та вниз можна переміщатися історією."
         name="message"
         disabled={disabled}
       />

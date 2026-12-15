@@ -19,7 +19,7 @@ export const UserInfoSidebar = ({ user, onClose }: UserInfoProps) => {
       className="w-80 h-full border-l border-gray-200 bg-white flex flex-col animate-in slide-in-from-right duration-300 shadow-2xl z-50"
     >
       <header className="p-4 border-b border-gray-100 flex items-center justify-between bg-white">
-        <span className="text-gray-400 font-black uppercase text-[10px] tracking-[0.2em] px-2">
+        <span className="text-gray-500 font-black uppercase text-[10px] tracking-[0.2em] px-2">
           Information
         </span>
         <Button
@@ -41,7 +41,7 @@ export const UserInfoSidebar = ({ user, onClose }: UserInfoProps) => {
 
       {/* Shaded footer */}
       <div className="p-6 text-center border-t border-gray-100 bg-gray-50/30">
-        <p className="text-[9px] text-gray-300 font-black uppercase tracking-[0.3em]">
+        <p className="text-[9px] text-gray-500 font-black uppercase tracking-[0.3em]">
           Whisper Protocol v2.0.0
         </p>
       </div>

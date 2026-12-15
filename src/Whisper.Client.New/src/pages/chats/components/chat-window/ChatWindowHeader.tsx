@@ -41,7 +41,7 @@ export const ChatWindowHeader = memo(function ChatWindowHeader({
               Typing...
             </span>
           ) : (
-            <span className="text-[10px] text-gray-400 font-black uppercase tracking-tighter">
+            <span className="text-[10px] text-gray-500 font-black uppercase tracking-tighter">
               Connected
             </span>
           )}

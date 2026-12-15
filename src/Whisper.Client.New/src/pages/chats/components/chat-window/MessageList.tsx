@@ -58,9 +58,15 @@ export const MessageList = memo(function MessageList({
   )
 
   return (
-    <section aria-label="Повідомлення чату" className="flex-1 min-h-0 relative">
+    <section
+      aria-label="Повідомлення чату"
+      className="order-1 flex-1 min-h-0 relative"
+    >
       <ScrollArea ref={scrollRef} type="scroll" className="h-full w-full">
-        <ol className="list-none p-6 space-y-4 max-w-3xl mx-auto">
+        <ol
+          data-chat-message-list
+          className="list-none p-6 space-y-4 max-w-3xl mx-auto"
+        >
           {messages.map((message) => {
             const parentMessage = message.parentMessageId
               ? messagesById.get(message.parentMessageId)
