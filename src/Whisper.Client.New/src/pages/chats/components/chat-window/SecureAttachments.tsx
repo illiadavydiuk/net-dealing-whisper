@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { Download, FileText, Loader2 } from 'lucide-react'
 import agent from '../../../../shared/api/agent'
 import { normalizeChatAttachment } from '../../helpers/chatHelper'
@@ -17,7 +17,10 @@ interface LoadedAttachment {
 
 const mediaFileExtensions = ['.gif', '.png', '.jpg', '.jpeg', '.webp']
 
-export const SecureAttachment = ({ file, isMine }: SecureAttachmentProps) => {
+export const SecureAttachment = memo(function SecureAttachment({
+  file,
+  isMine,
+}: SecureAttachmentProps) {
   const [loadedAttachment, setLoadedAttachment] =
     useState<LoadedAttachment | null>(null)
 
@@ -40,22 +43,6 @@ export const SecureAttachment = ({ file, isMine }: SecureAttachmentProps) => {
     attachmentId !== '00000000-0000-0000-0000-000000000000'
       ? `/api/v1/media/download/${attachmentId.replace(/-/g, '').toLowerCase()}`
       : '')
-  const isLoadedAttachmentCurrent = loadedAttachment?.url === rawUrl
-  const blobUrl =
-    isLoadedAttachmentCurrent && loadedAttachment
-      ? loadedAttachment.blobUrl
-      : ''
-  const loading = Boolean(rawUrl) && !isLoadedAttachmentCurrent
-  const errorMessage = !rawUrl
-    ? 'Could not determine the file URL.'
-    : isLoadedAttachmentCurrent && loadedAttachment
-      ? loadedAttachment.error
-      : ''
-  const isImage =
-    fileContentType.startsWith('image/') ||
-    mediaFileExtensions.some((extension) =>
-      fileName.toLowerCase().endsWith(extension),
-    )
 
   useEffect(() => {
     if (!rawUrl) return
@@ -95,6 +82,23 @@ export const SecureAttachment = ({ file, isMine }: SecureAttachmentProps) => {
       if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
   }, [rawUrl])
+
+  const isLoadedAttachmentCurrent = loadedAttachment?.url === rawUrl
+  const blobUrl =
+    isLoadedAttachmentCurrent && loadedAttachment
+      ? loadedAttachment.blobUrl
+      : ''
+  const loading = Boolean(rawUrl) && !isLoadedAttachmentCurrent
+  const errorMessage = !rawUrl
+    ? 'Could not determine the file URL.'
+    : isLoadedAttachmentCurrent && loadedAttachment
+      ? loadedAttachment.error
+      : ''
+  const isImage =
+    fileContentType.startsWith('image/') ||
+    mediaFileExtensions.some((extension) =>
+      fileName.toLowerCase().endsWith(extension),
+    )
 
   if (loading) {
     return (
@@ -158,4 +162,4 @@ export const SecureAttachment = ({ file, isMine }: SecureAttachmentProps) => {
       </a>
     </div>
   )
-}
+})

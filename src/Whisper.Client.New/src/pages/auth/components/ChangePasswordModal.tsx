@@ -4,26 +4,23 @@ import { AuthService } from '../services/authService'
 import { getAuthErrorMessage, getFormStringValue } from '../helpers/authHelper'
 import { changePasswordFormSchema } from '../schemas/authSchemas'
 import { Button } from '../../../shared/components/button'
-import { Input } from '../../../shared/components/input'
+import { AuthTextField } from './AuthTextField'
 
 interface ChangePasswordModalProps {
-  isOpen: boolean
   onClose: () => void
+  isOpen: boolean
 }
 
 type SubmissionState =
   { kind: 'idle' } | { kind: 'submitting' } | { kind: 'error'; message: string }
 
 export const ChangePasswordModal = ({
-  isOpen,
   onClose,
+  isOpen,
 }: ChangePasswordModalProps) => {
   const [submission, setSubmission] = useState<SubmissionState>({
     kind: 'idle',
   })
-  const isSubmitting = submission.kind === 'submitting'
-
-  if (!isOpen) return null
 
   const handleClose = () => {
     setSubmission({ kind: 'idle' })
@@ -67,6 +64,10 @@ export const ChangePasswordModal = ({
     }
   }
 
+  const isSubmitting = submission.kind === 'submitting'
+
+  if (!isOpen) return null
+
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/30 p-4 backdrop-blur-sm">
       <div
@@ -87,36 +88,30 @@ export const ChangePasswordModal = ({
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="space-y-4">
-            <label className="block">
-              <span className="sr-only">Old password</span>
-              <Input
-                name="currentPassword"
-                type="password"
-                autoComplete="current-password"
-                placeholder="Current password"
-                className="border-gray-200 bg-gray-50 text-[#111]"
-              />
-            </label>
-            <label className="block">
-              <span className="sr-only">New password</span>
-              <Input
-                name="newPassword"
-                type="password"
-                autoComplete="new-password"
-                placeholder="New password"
-                className="border-gray-200 bg-gray-50 text-[#111]"
-              />
-            </label>
-            <label className="block">
-              <span className="sr-only">Confirmation</span>
-              <Input
-                name="confirmPassword"
-                type="password"
-                autoComplete="new-password"
-                placeholder="Confirmation"
-                className="border-gray-200 bg-gray-50 text-[#111]"
-              />
-            </label>
+            <AuthTextField
+              label="Old password"
+              name="currentPassword"
+              type="password"
+              autoComplete="current-password"
+              placeholder="Current password"
+              compact
+            />
+            <AuthTextField
+              label="New password"
+              name="newPassword"
+              type="password"
+              autoComplete="new-password"
+              placeholder="New password"
+              compact
+            />
+            <AuthTextField
+              label="Confirmation"
+              name="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              placeholder="Confirmation"
+              compact
+            />
           </div>
 
           {submission.kind === 'error' && (

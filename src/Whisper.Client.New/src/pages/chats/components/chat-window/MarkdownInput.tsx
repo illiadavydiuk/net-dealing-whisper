@@ -1,45 +1,19 @@
-import React, { memo, useCallback, useState, forwardRef } from 'react'
+import React, { useCallback, useState, forwardRef } from 'react'
 import TextareaAutosize from 'react-textarea-autosize'
-import { Maximize2, Minimize2 } from 'lucide-react'
-import { Button } from '../../../../shared/components/button'
-
-const ExpansionButton = memo(function ExpansionButton({
-  isExpanded,
-  onToggle,
-}: {
-  isExpanded: boolean
-  onToggle: () => void
-}) {
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      onClick={onToggle}
-      className="absolute right-1 bottom-1 h-7 w-7 text-gray-400 hover:text-[#348F96] rounded-lg transition-colors z-10"
-      title={isExpanded ? 'Collapse message input' : 'Expand message input'}
-    >
-      {isExpanded ? (
-        <Minimize2 className="w-4 h-4" />
-      ) : (
-        <Maximize2 className="w-4 h-4" />
-      )}
-    </Button>
-  )
-})
+import { ExpansionButton } from './ExpansionButton'
 
 interface MarkdownInputProps {
   defaultValue?: string
+  placeholder?: string
   onChange: (val: string) => void
   onKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void
-  placeholder?: string
   disabled?: boolean
 }
 
 export const MarkdownInput = forwardRef<
   HTMLTextAreaElement,
   MarkdownInputProps
->(({ defaultValue, onChange, onKeyDown, placeholder, disabled }, ref) => {
+>(({ defaultValue, placeholder, onChange, onKeyDown, disabled }, ref) => {
   const [isExpanded, setIsExpanded] = useState(false)
   const toggleExpanded = useCallback(
     () => setIsExpanded((expanded) => !expanded),
@@ -59,6 +33,7 @@ export const MarkdownInput = forwardRef<
         className="flex-1 resize-none border-none bg-transparent focus:outline-none focus:ring-0 text-[#111] placeholder:text-gray-400 font-medium text-sm py-2 pl-3 pr-10 max-h-56 overflow-y-auto leading-relaxed"
         placeholder={placeholder}
         aria-label="Повідомлення"
+        aria-description="Якщо поле порожнє, натисніть стрілку вгору, щоб перейти до останнього повідомлення. Стрілками вгору та вниз можна переміщатися історією."
         name="message"
         disabled={disabled}
       />

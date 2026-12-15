@@ -1,29 +1,13 @@
 import { memo } from 'react'
-import type { UserDto } from '../../../../shared/types/user'
-import type { ChatDto } from '../../types/chat'
 import { AccountMenu } from './AccountMenu'
 import { ChatList } from './ChatList'
 import { UserSearch } from './UserSearch'
 import { useCreateChat } from '../../hooks/useCreateChat'
+import { useChatSidebar } from '../../contexts/ChatSessionContext'
 import logo from '/WhisperLogo.ico'
 
-interface ChatSidebarProps {
-  chats: ChatDto[]
-  activeUser: UserDto | undefined
-  onSelectChat: (id: string) => void
-  refreshChats: () => Promise<void>
-  activeChatId: string | undefined
-  chatMembers: Record<string, UserDto[]> | undefined
-}
-
-export const ChatSidebar = memo(function ChatSidebar({
-  chats,
-  activeUser,
-  onSelectChat,
-  refreshChats,
-  activeChatId,
-  chatMembers,
-}: ChatSidebarProps) {
+export const ChatSidebar = memo(function ChatSidebar() {
+  const { refreshChats } = useChatSidebar()
   const handleCreateChat = useCreateChat(refreshChats)
 
   return (
@@ -38,28 +22,22 @@ export const ChatSidebar = memo(function ChatSidebar({
             Whisper
           </span>
         </div>
-        <AccountMenu activeUser={activeUser} />
+        <AccountMenu />
       </header>
 
       <UserSearch onCreateChat={handleCreateChat} />
 
       <nav aria-label="Список чатів" className="flex min-h-0 flex-1 flex-col">
-        <h2 className="px-4 mb-2 text-[10px] uppercase font-black text-gray-400 tracking-widest">
+        <h2 className="px-4 mb-2 text-[10px] uppercase font-black text-gray-500 tracking-widest">
           Messages
         </h2>
-        <ChatList
-          chats={chats}
-          activeUser={activeUser}
-          activeChatId={activeChatId}
-          chatMembers={chatMembers}
-          onSelectChat={onSelectChat}
-        />
+        <ChatList />
       </nav>
 
       <footer className="p-4 border-t border-gray-100 bg-gray-50/50 flex flex-col items-center gap-1">
         <div className="flex items-center gap-2">
           <div className="w-1.5 h-1.5 rounded-full bg-[#64B59D] animate-pulse shadow-[0_0_8px_#64B59D]" />
-          <span className="text-[9px] text-gray-400 font-black uppercase tracking-[0.25em]">
+          <span className="text-[9px] text-gray-500 font-black uppercase tracking-[0.25em]">
             SAFE INTERNET IS HERE
           </span>
         </div>

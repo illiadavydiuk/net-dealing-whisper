@@ -18,10 +18,6 @@ export const RemoteAvatar = memo(function RemoteAvatar({
     blobUrl: string
   } | null>(null)
   const fileId = link?.split('/').pop()
-  const blobUrl = fileId
-    ? (avatarCache.get(fileId) ??
-      (loadedAvatar?.fileId === fileId ? loadedAvatar.blobUrl : ''))
-    : ''
 
   useEffect(() => {
     if (!fileId || avatarCache.has(fileId)) return
@@ -47,6 +43,11 @@ export const RemoteAvatar = memo(function RemoteAvatar({
       isSubscribed = false
     }
   }, [fileId])
+
+  const blobUrl = fileId
+    ? (avatarCache.get(fileId) ??
+      (loadedAvatar?.fileId === fileId ? loadedAvatar.blobUrl : ''))
+    : ''
 
   return (
     <Avatar className={className}>
