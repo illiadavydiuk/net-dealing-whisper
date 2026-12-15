@@ -28,7 +28,7 @@ export const ChatSidebar = memo(function ChatSidebar() {
       <UserSearch onCreateChat={handleCreateChat} />
 
       <nav aria-label="Список чатів" className="flex min-h-0 flex-1 flex-col">
-        <h2 className="px-4 mb-2 text-[10px] uppercase font-black text-gray-400 tracking-widest">
+        <h2 className="px-4 mb-2 text-[10px] uppercase font-black text-gray-500 tracking-widest">
           Messages
         </h2>
         <ChatList />
@@ -37,7 +37,7 @@ export const ChatSidebar = memo(function ChatSidebar() {
       <footer className="p-4 border-t border-gray-100 bg-gray-50/50 flex flex-col items-center gap-1">
         <div className="flex items-center gap-2">
           <div className="w-1.5 h-1.5 rounded-full bg-[#64B59D] animate-pulse shadow-[0_0_8px_#64B59D]" />
-          <span className="text-[9px] text-gray-400 font-black uppercase tracking-[0.25em]">
+          <span className="text-[9px] text-gray-500 font-black uppercase tracking-[0.25em]">
             SAFE INTERNET IS HERE
           </span>
         </div>

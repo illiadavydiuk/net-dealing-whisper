@@ -163,7 +163,26 @@ export const ComposerDraft = memo(
 
     const handleKeyDown = useCallback(
       (event: KeyboardEvent<HTMLTextAreaElement>) => {
-        if (event.key === 'Enter' && !event.shiftKey) {
+        if (
+          event.key === 'ArrowUp' &&
+          !event.altKey &&
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !event.shiftKey &&
+          !event.currentTarget.value.trim()
+        ) {
+          const messageList = document.querySelector('[data-chat-message-list]')
+          const rows =
+            messageList?.querySelectorAll<HTMLElement>(
+              '[data-chat-message-row]',
+            )
+          const lastMessage = rows?.item(rows.length - 1)
+
+          if (lastMessage) {
+            event.preventDefault()
+            lastMessage.focus()
+          }
+        } else if (event.key === 'Enter' && !event.shiftKey) {
           event.preventDefault()
           handleSend()
         } else if (event.key === 'Escape') {

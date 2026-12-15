@@ -21,7 +21,7 @@ export const MessageMetadata = memo(function MessageMetadata({
         )) ||
         (isMine && <Send className="w-3 h-3" />)}
       <div
-        className={`text-[9px] ml-2 font-bold uppercase tracking-tighter text-right opacity-60 ${isMine ? 'text-white' : 'text-gray-400'}`}
+        className={`text-[9px] ml-2 font-bold uppercase tracking-tighter text-right ${isMine ? 'text-white' : 'text-gray-7/00'}`}
       >
         {new Date(message.createdAt).toLocaleTimeString([], {
           hour: '2-digit',

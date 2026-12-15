@@ -320,7 +320,7 @@ export const UserProfile = ({
                 <div className="flex gap-3 mt-8">
                   <Button
                     type="submit"
-                    className="flex-1 bg-emerald-600 hover:bg-emerald-700"
+                    className="flex-1 bg-emerald-700 hover:bg-emerald-800"
                     disabled={loading}
                   >
                     {loading ? (

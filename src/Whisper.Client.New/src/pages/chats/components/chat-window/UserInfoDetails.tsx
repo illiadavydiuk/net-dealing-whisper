@@ -26,7 +26,7 @@ export function UserInfoDetails({ user }: UserInfoDetailsProps) {
   return (
     <div className="p-6 space-y-8">
       <section aria-labelledby="user-activity-title" className="space-y-3">
-        <div className="flex items-center gap-2 text-gray-400">
+        <div className="flex items-center gap-2 text-gray-500">
           <Clock className="w-4 h-4 text-[#40C3CC]" />
           <h3
             id="user-activity-title"
@@ -37,15 +37,15 @@ export function UserInfoDetails({ user }: UserInfoDetailsProps) {
         </div>
         <p className="text-sm text-gray-600 font-medium pl-6">
           Last seen{' '}
-          <span className="text-[#3E93E6] font-bold">
+          <span className="text-[#347D67] font-bold">
             {formatLastSeen(user.lastSeen)}
           </span>
         </p>
       </section>
 
       <section aria-labelledby="user-about-title" className="space-y-3">
-        <div className="flex items-center gap-2 text-gray-400">
-          <Info className="w-4 h-4 text-[#40C3CC]" />
+        <div className="flex items-center gap-2 text-gray-500">
+          <Info className="w-4 h-4 text-[#347D67]" />
           <h3
             id="user-about-title"
             className="text-[10px] font-black uppercase tracking-widest"

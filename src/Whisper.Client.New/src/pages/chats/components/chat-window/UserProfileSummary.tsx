@@ -24,7 +24,7 @@ export function UserProfileSummary({ user }: UserProfileSummaryProps) {
       <h2 className="text-2xl font-black text-[#111] tracking-tight leading-tight">
         {user.displayName || user.username || 'User'}
       </h2>
-      <p className="text-sm font-bold text-[#3E93E6] mt-1 tracking-wide">
+      <p className="text-sm font-bold text-[#347D67] mt-1 tracking-wide">
         @{user.username}
       </p>
     </section>

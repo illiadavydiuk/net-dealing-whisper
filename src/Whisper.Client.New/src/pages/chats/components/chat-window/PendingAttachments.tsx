@@ -2,13 +2,19 @@ import { memo } from 'react'
 import { FileText, X } from 'lucide-react'
 import { useComposerContext } from '../../hooks/useComposerContext'
 
-export const PendingAttachments = memo(function PendingAttachments() {
+export const PendingAttachments = memo(function PendingAttachments({
+  className,
+}: {
+  className?: string
+}) {
   const { pendingAttachments: attachments, removeAttachment: onRemove } =
     useComposerContext()
   if (attachments.length === 0) return null
 
   return (
-    <div className="max-w-3xl mx-auto w-full flex flex-wrap gap-2 p-2 bg-gray-50 rounded-xl border border-gray-200 max-h-24 overflow-y-auto">
+    <div
+      className={`max-w-3xl mx-auto w-full flex flex-wrap gap-2 p-2 bg-gray-50 rounded-xl border border-gray-200 max-h-24 overflow-y-auto ${className ?? ''}`}
+    >
       {attachments.map((file) => (
         <div
           key={file.attachmentId}
