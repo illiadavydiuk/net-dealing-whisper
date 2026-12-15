@@ -1,16 +1,10 @@
 import { memo } from 'react'
 import { FileText, X } from 'lucide-react'
-import type { UploadedChatAttachment } from '../../types/chat'
+import { useComposerContext } from '../../hooks/useComposerContext'
 
-interface PendingAttachmentsProps {
-  attachments: UploadedChatAttachment[]
-  onRemove: (attachmentId: string) => void
-}
-
-export const PendingAttachments = memo(function PendingAttachments({
-  attachments,
-  onRemove,
-}: PendingAttachmentsProps) {
+export const PendingAttachments = memo(function PendingAttachments() {
+  const { pendingAttachments: attachments, removeAttachment: onRemove } =
+    useComposerContext()
   if (attachments.length === 0) return null
 
   return (

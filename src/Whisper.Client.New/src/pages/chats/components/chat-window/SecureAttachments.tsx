@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { Download, FileText, Loader2 } from 'lucide-react'
 import agent from '../../../../shared/api/agent'
 import { normalizeChatAttachment } from '../../helpers/chatHelper'
@@ -17,7 +17,10 @@ interface LoadedAttachment {
 
 const mediaFileExtensions = ['.gif', '.png', '.jpg', '.jpeg', '.webp']
 
-export const SecureAttachment = ({ file, isMine }: SecureAttachmentProps) => {
+export const SecureAttachment = memo(function SecureAttachment({
+  file,
+  isMine,
+}: SecureAttachmentProps) {
   const [loadedAttachment, setLoadedAttachment] =
     useState<LoadedAttachment | null>(null)
 
@@ -159,4 +162,4 @@ export const SecureAttachment = ({ file, isMine }: SecureAttachmentProps) => {
       </a>
     </div>
   )
-}
+})

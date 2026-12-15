@@ -1,21 +1,22 @@
 import { memo } from 'react'
-import type { UserDto } from '../../../../shared/types/user'
 import type { ChatDto } from '../../types/chat'
 import { RemoteAvatar } from '../RemoteAvatar'
+import { useChatSidebar } from '../../contexts/ChatSessionContext'
+import { useChatStore } from '../../stores/useChatStore'
 
 interface ChatListRowProps {
   chat: ChatDto
-  chatMember: UserDto | undefined
-  onSelectChat: (id: string) => void
-  isActive: boolean
 }
 
 export const ChatListRow = memo(function ChatListRow({
   chat,
-  chatMember,
-  onSelectChat,
-  isActive,
 }: ChatListRowProps) {
+  const { activeUser, chatMembers, onSelectChat } = useChatSidebar()
+  const activeChatId = useChatStore((state) => state.selectedChatId)
+  const chatMember = chatMembers?.[chat.id]?.find(
+    (member) => member.id !== activeUser?.id,
+  )
+  const isActive = activeChatId === chat.id
   const chatDisplayName = chat.isGroup
     ? chat.name
     : chatMember?.displayName || chatMember?.username || '?'

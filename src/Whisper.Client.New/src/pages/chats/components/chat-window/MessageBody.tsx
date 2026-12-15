@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { MarkdownRenderer } from './MarkdownRenderer'
 import { SecureAttachment } from './SecureAttachments'
 import { normalizeChatAttachment } from '../../helpers/chatHelper'
@@ -11,7 +12,11 @@ interface MessageBodyProps {
 
 const mediaFileExtensions = ['.gif', '.png', '.jpg', '.jpeg', '.webp']
 
-export function MessageBody({ message, plainText, isMine }: MessageBodyProps) {
+export const MessageBody = memo(function MessageBody({
+  message,
+  plainText,
+  isMine,
+}: MessageBodyProps) {
   const hasAttachments = message.attachments.length > 0
   const isTextEmptyOrPlaceholder =
     !plainText || plainText === '...' || plainText.startsWith('#Init')
@@ -61,4 +66,4 @@ export function MessageBody({ message, plainText, isMine }: MessageBodyProps) {
       )}
     </>
   )
-}
+})

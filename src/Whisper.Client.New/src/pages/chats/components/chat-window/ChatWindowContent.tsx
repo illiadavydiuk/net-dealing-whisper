@@ -1,57 +1,64 @@
 import { memo, useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { ConfirmModal } from '../../../../shared/components/ConfirmModal'
+import {
+  useChatActions,
+  useChatSession,
+} from '../../contexts/ChatSessionContext'
+import { useChatStore } from '../../stores/useChatStore'
 import type { MessageDto } from '../../types/chat'
-import type { ChatWindowProps } from './ChatWindow'
-import { MessageComposer } from './MessageComposer'
 import type { MessageComposerHandle } from '../../types/messages'
-import { MessageList } from './MessageList'
 import { ChatWindowHeader } from './ChatWindowHeader'
+import { MessageComposer } from './MessageComposer'
+import { MessageList } from './MessageList'
 
-interface ChatWindowContentProps extends ChatWindowProps {
+interface ChatWindowContentProps {
   onShowInfo: () => void
 }
 
 export const ChatWindowContent = memo(function ChatWindowContent({
-  activeChat,
-  messages,
-  decryptedMessages,
-  currentUserId,
-  activeChatMembers,
-  onSendMessage,
-  onMessageEdit,
-  onMessageRemove,
-  onMessageRead,
-  onChatRemoval,
   onShowInfo,
-  isPartnerTyping,
 }: ChatWindowContentProps) {
-  const [editedMessageId, setEditedMessageId] = useState<string | null>(null)
-  const [replyingMessageId, setReplyingMessageId] = useState<string | null>(
-    null,
-  )
+  const { activeChat, activeChatMembers, currentUserId, isPartnerTyping } =
+    useChatSession()
+  const { onChatRemoval } = useChatActions()
+  const setEditedMessageId = useChatStore((state) => state.setEditedMessageId)
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false)
   const composerRef = useRef<MessageComposerHandle>(null)
-  const composerChatIdRef = useRef(activeChat.id)
+  const activeChatId = activeChat?.id
+  const composerChatIdRef = useRef(activeChatId ?? '')
 
   useLayoutEffect(() => {
-    if (composerChatIdRef.current === activeChat.id) return
+    if (!activeChatId || composerChatIdRef.current === activeChatId) return
 
     composerRef.current?.stopTyping()
-    composerChatIdRef.current = activeChat.id
-  }, [activeChat.id])
+    composerChatIdRef.current = activeChatId
+  }, [activeChatId])
 
-  const handleReply = useCallback((messageId: string) => {
-    setReplyingMessageId(messageId)
-  }, [])
+  const handleEdit = useCallback(
+    (message: MessageDto, content: string) => {
+      setEditedMessageId(message.id)
+      composerRef.current?.setValue(content)
+    },
+    [setEditedMessageId],
+  )
+  const handleRemoveChat = useCallback(
+    (answer: boolean) => {
+      if (answer) void onChatRemoval()
+      setIsConfirmModalOpen(false)
+    },
+    [onChatRemoval],
+  )
+  const handleOpenRemoveChat = useCallback(
+    () => setIsConfirmModalOpen(true),
+    [],
+  )
 
-  const handleEdit = useCallback((message: MessageDto, content: string) => {
-    setEditedMessageId(message.id)
-    composerRef.current?.setValue(content)
-  }, [])
-
-  const partner = activeChatMembers?.find(
+  const partner = activeChatMembers.find(
     (member) => member.id !== currentUserId,
   )
+
+  if (!activeChat) return null
+
   const chatDisplayName = activeChat.isGroup
     ? activeChat.name
     : partner?.displayName || partner?.username || '?'
@@ -78,44 +85,20 @@ export const ChatWindowContent = memo(function ChatWindowContent({
         chatDisplayName={chatDisplayName}
         avatarLink={partner?.pfpLink || undefined}
         onShowInfo={onShowInfo}
-        onRemoveChat={() => setIsConfirmModalOpen(true)}
+        onRemoveChat={handleOpenRemoveChat}
         isPartnerTyping={isPartnerTyping}
       />
 
       <ConfirmModal
         isOpen={isConfirmModalOpen}
-        onSelect={(answer: boolean) => {
-          if (answer) void onChatRemoval()
-          setIsConfirmModalOpen(false)
-        }}
+        onSelect={handleRemoveChat}
         title="Delete chat?"
         details={`Deleting the chat with ${chatDisplayName} cannot be undone. Are you sure?`}
       />
 
-      <MessageList
-        chatId={activeChat.id}
-        messages={messages}
-        decryptedMessages={decryptedMessages}
-        currentUserId={currentUserId}
-        activeChatMembers={activeChatMembers}
-        onMessageRead={onMessageRead}
-        onReply={handleReply}
-        onEdit={handleEdit}
-        onRemove={onMessageRemove}
-        replyingMessageId={replyingMessageId}
-        isPartnerTyping={isPartnerTyping}
-      />
+      <MessageList onEdit={handleEdit} />
 
-      <MessageComposer
-        ref={composerRef}
-        chatIdRef={composerChatIdRef}
-        editedMessageId={editedMessageId}
-        onEditedMessageIdChange={setEditedMessageId}
-        replyingMessageId={replyingMessageId}
-        onReplyingMessageIdChange={setReplyingMessageId}
-        onSendMessage={onSendMessage}
-        onMessageEdit={onMessageEdit}
-      />
+      <MessageComposer ref={composerRef} />
     </section>
   )
 })

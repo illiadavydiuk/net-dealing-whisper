@@ -1,48 +1,27 @@
 import { memo, useCallback, useState } from 'react'
-import type { UserDto } from '../../../../shared/types/user'
-import type { ChatAttachmentDto, ChatDto, MessageDto } from '../../types/chat'
+import { useChatSession } from '../../contexts/ChatSessionContext'
 import { ChatWindowContent } from './ChatWindowContent'
 import { UserInfoSidebar } from './UserInfoSidebar'
 
-export interface ChatWindowProps {
-  activeChat: ChatDto
-  messages: MessageDto[]
-  decryptedMessages: Record<string, string>
-  currentUserId: string | null
-  activeChatMembers?: UserDto[]
-  onSendMessage: (
-    content: string,
-    parentMessageId: string | null,
-    attachments?: ChatAttachmentDto[],
-  ) => void | Promise<void>
-  onMessageEdit: (
-    id: string,
-    content: string,
-    attachments?: ChatAttachmentDto[],
-  ) => void | Promise<void>
-  onMessageRemove: (id: string) => void | Promise<void>
-  onMessageRead: (id: string) => void | Promise<void>
-  onChatRemoval: () => void | Promise<void>
-  isPartnerTyping: boolean
-}
-
-export const ChatWindow = memo(function ChatWindow(props: ChatWindowProps) {
+export const ChatWindow = memo(function ChatWindow() {
   const [infoChatId, setInfoChatId] = useState<string | null>(null)
+  const { activeChat, activeChatMembers, currentUserId } = useChatSession()
+  const activeChatId = activeChat?.id
 
-  const handleShowInfo = useCallback(
-    () => setInfoChatId(props.activeChat.id),
-    [props.activeChat.id],
-  )
+  const handleShowInfo = useCallback(() => {
+    if (activeChatId) setInfoChatId(activeChatId)
+  }, [activeChatId])
   const handleCloseInfo = useCallback(() => setInfoChatId(null), [])
 
-  const isInfoOpen = infoChatId === props.activeChat.id
-  const profileUser = props.activeChatMembers?.find(
-    (member) => member.id !== props.currentUserId,
+  const isInfoOpen = infoChatId === activeChatId
+  const profileUser = activeChatMembers.find(
+    (member) => member.id !== currentUserId,
   )
+  if (!activeChat) return null
 
   return (
     <div className="flex flex-1 min-w-0 h-full">
-      <ChatWindowContent {...props} onShowInfo={handleShowInfo} />
+      <ChatWindowContent onShowInfo={handleShowInfo} />
       {isInfoOpen && profileUser && (
         <UserInfoSidebar user={profileUser} onClose={handleCloseInfo} />
       )}

@@ -4,17 +4,17 @@ import { MessageActions } from './MessageActions'
 import { MessageBody } from './MessageBody'
 import { MessageMetadata } from './MessageMetadata'
 import { MessageReplyPreview } from './MessageReplyPreview'
+import { useChatStore } from '../../stores/useChatStore'
 
 interface MessageRowProps {
   message: MessageDto
   plainText: string | undefined
   parentMessagePlainText: string | undefined
   parentMessageOwnerName: string | undefined
+  isMine: boolean
   onReply: (messageId: string) => void
   onEdit: (message: MessageDto, content: string) => void
-  onRemove: (messageId: string) => void
-  isMine: boolean
-  isReplying: boolean
+  onRemove: (messageId: string) => void | Promise<void>
 }
 
 export const MessageRow = memo(function MessageRow({
@@ -22,12 +22,15 @@ export const MessageRow = memo(function MessageRow({
   plainText,
   parentMessagePlainText,
   parentMessageOwnerName,
+  isMine,
   onReply,
   onEdit,
   onRemove,
-  isMine,
-  isReplying,
 }: MessageRowProps) {
+  const isReplying = useChatStore(
+    (state) => state.replyingMessageId === message.id,
+  )
+
   return (
     <li
       className={`${isMine ? 'justify-end' : 'justify-start'} ${
@@ -48,10 +51,10 @@ export const MessageRow = memo(function MessageRow({
         <MessageActions
           message={message}
           plainText={plainText}
+          isMine={isMine}
           onReply={onReply}
           onEdit={onEdit}
           onRemove={onRemove}
-          isMine={isMine}
         />
 
         {message.parentMessageId &&

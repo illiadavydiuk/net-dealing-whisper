@@ -1,29 +1,13 @@
 import { memo } from 'react'
-import type { UserDto } from '../../../../shared/types/user'
-import type { ChatDto } from '../../types/chat'
 import { AccountMenu } from './AccountMenu'
 import { ChatList } from './ChatList'
 import { UserSearch } from './UserSearch'
 import { useCreateChat } from '../../hooks/useCreateChat'
+import { useChatSidebar } from '../../contexts/ChatSessionContext'
 import logo from '/WhisperLogo.ico'
 
-interface ChatSidebarProps {
-  chats: ChatDto[]
-  activeUser: UserDto | undefined
-  onSelectChat: (id: string) => void
-  refreshChats: () => Promise<void>
-  chatMembers: Record<string, UserDto[]> | undefined
-  activeChatId: string | undefined
-}
-
-export const ChatSidebar = memo(function ChatSidebar({
-  chats,
-  activeUser,
-  onSelectChat,
-  refreshChats,
-  chatMembers,
-  activeChatId,
-}: ChatSidebarProps) {
+export const ChatSidebar = memo(function ChatSidebar() {
+  const { refreshChats } = useChatSidebar()
   const handleCreateChat = useCreateChat(refreshChats)
 
   return (
@@ -38,7 +22,7 @@ export const ChatSidebar = memo(function ChatSidebar({
             Whisper
           </span>
         </div>
-        <AccountMenu activeUser={activeUser} />
+        <AccountMenu />
       </header>
 
       <UserSearch onCreateChat={handleCreateChat} />
@@ -47,13 +31,7 @@ export const ChatSidebar = memo(function ChatSidebar({
         <h2 className="px-4 mb-2 text-[10px] uppercase font-black text-gray-400 tracking-widest">
           Messages
         </h2>
-        <ChatList
-          chats={chats}
-          activeUser={activeUser}
-          chatMembers={chatMembers}
-          onSelectChat={onSelectChat}
-          activeChatId={activeChatId}
-        />
+        <ChatList />
       </nav>
 
       <footer className="p-4 border-t border-gray-100 bg-gray-50/50 flex flex-col items-center gap-1">

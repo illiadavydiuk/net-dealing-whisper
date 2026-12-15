@@ -6,17 +6,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../../../../shared/components/dropdown-menu'
-import type { UserDto } from '../../../../shared/types/user'
 import { LogOut, User } from 'lucide-react'
 import { RemoteAvatar } from '../RemoteAvatar'
 import { AccountDialogs, type AccountDialogsHandle } from './AccountDialogs'
 import { AccountMenuItem } from './AccountMenuItem'
+import { useChatSidebar } from '../../contexts/ChatSessionContext'
 
-export const AccountMenu = memo(function AccountMenu({
-  activeUser,
-}: {
-  activeUser: UserDto | undefined
-}) {
+export const AccountMenu = memo(function AccountMenu() {
+  const { activeUser } = useChatSidebar()
   const dialogsRef = useRef<AccountDialogsHandle>(null)
   const openProfile = useCallback(() => dialogsRef.current?.openProfile(), [])
   const openLogout = useCallback(() => dialogsRef.current?.openLogout(), [])

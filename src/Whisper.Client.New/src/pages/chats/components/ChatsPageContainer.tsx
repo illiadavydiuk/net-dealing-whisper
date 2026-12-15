@@ -7,6 +7,12 @@ import { useChatsPageData } from '../hooks/useChatsPageData'
 import { useChatMessageActions } from '../hooks/useChatMessageActions'
 import { useChatRealtime } from '../hooks/useChatRealtime'
 import { useChatStore } from '../stores/useChatStore'
+import {
+  ChatActionsContext,
+  ChatMessagesContext,
+  ChatSessionContext,
+  ChatSidebarContext,
+} from '../contexts/ChatSessionContext'
 import type { ChatDto } from '../types/chat'
 
 export default function ChatsPageContainer() {
@@ -67,39 +73,79 @@ export default function ChatsPageContainer() {
       partner ? realtime.typingUsers.has(partner.id.toLowerCase()) : false,
     [partner, realtime.typingUsers],
   )
+  const sidebarValue = useMemo(
+    () => ({
+      chats: pageData.chats,
+      activeUser: pageData.activeUser,
+      chatMembers: pageData.chatMembers,
+      onSelectChat: handleSelectChat,
+      refreshChats: pageData.refreshChats,
+    }),
+    [
+      handleSelectChat,
+      pageData.activeUser,
+      pageData.chatMembers,
+      pageData.chats,
+      pageData.refreshChats,
+    ],
+  )
+  const actionsValue = useMemo(
+    () => ({
+      onSendMessage: messageActions.sendMessage,
+      onMessageEdit: messageActions.editMessage,
+      onMessageRemove: messageActions.removeMessage,
+      onMessageRead: messageActions.markMessageAsRead,
+      onChatRemoval: handleChatRemoval,
+    }),
+    [
+      handleChatRemoval,
+      messageActions.editMessage,
+      messageActions.markMessageAsRead,
+      messageActions.removeMessage,
+      messageActions.sendMessage,
+    ],
+  )
+  const sessionValue = useMemo(
+    () => ({
+      activeChat: pageData.activeChat,
+      activeChatMembers: pageData.activeChatMembers,
+      currentUserId: realtime.currentUserId,
+      isPartnerTyping,
+    }),
+    [
+      isPartnerTyping,
+      pageData.activeChat,
+      pageData.activeChatMembers,
+      realtime.currentUserId,
+    ],
+  )
+  const messagesValue = useMemo(
+    () => ({
+      messages: pageData.messages,
+      decryptedMessages: realtime.decryptedMessages,
+    }),
+    [pageData.messages, realtime.decryptedMessages],
+  )
 
   return (
-    <>
-      <ChatSidebar
-        chats={pageData.chats}
-        activeUser={pageData.activeUser}
-        onSelectChat={handleSelectChat}
-        refreshChats={pageData.refreshChats}
-        chatMembers={pageData.chatMembers}
-        activeChatId={selectedChatId}
-      />
-      {pageData.activeChat ? (
-        <ChatWindow
-          activeChat={pageData.activeChat}
-          messages={pageData.messages}
-          decryptedMessages={realtime.decryptedMessages}
-          currentUserId={realtime.currentUserId}
-          activeChatMembers={pageData.activeChatMembers}
-          onSendMessage={messageActions.sendMessage}
-          onMessageEdit={messageActions.editMessage}
-          onMessageRemove={messageActions.removeMessage}
-          onMessageRead={messageActions.markMessageAsRead}
-          onChatRemoval={handleChatRemoval}
-          isPartnerTyping={isPartnerTyping}
-        />
-      ) : (
-        <section
-          aria-label="Вибір чату"
-          className="flex flex-1 items-center justify-center"
-        >
-          <p>Виберіть чат, щоб почати спілкування</p>
-        </section>
-      )}
-    </>
+    <ChatActionsContext.Provider value={actionsValue}>
+      <ChatSessionContext.Provider value={sessionValue}>
+        <ChatMessagesContext.Provider value={messagesValue}>
+          <ChatSidebarContext.Provider value={sidebarValue}>
+            <ChatSidebar />
+          </ChatSidebarContext.Provider>
+          {pageData.activeChat ? (
+            <ChatWindow />
+          ) : (
+            <section
+              aria-label="Вибір чату"
+              className="flex flex-1 items-center justify-center"
+            >
+              <p>Виберіть чат, щоб почати спілкування</p>
+            </section>
+          )}
+        </ChatMessagesContext.Provider>
+      </ChatSessionContext.Provider>
+    </ChatActionsContext.Provider>
   )
 }

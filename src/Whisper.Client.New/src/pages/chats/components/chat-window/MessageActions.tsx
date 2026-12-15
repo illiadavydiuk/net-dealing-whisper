@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Edit, Reply, Trash } from 'lucide-react'
 import { Button } from '../../../../shared/components/button'
 import type { MessageDto } from '../../types/chat'
@@ -5,19 +6,19 @@ import type { MessageDto } from '../../types/chat'
 interface MessageActionsProps {
   message: MessageDto
   plainText: string | undefined
+  isMine: boolean
   onReply: (messageId: string) => void
   onEdit: (message: MessageDto, content: string) => void
-  onRemove: (messageId: string) => void
-  isMine: boolean
+  onRemove: (messageId: string) => void | Promise<void>
 }
 
-export function MessageActions({
+export const MessageActions = memo(function MessageActions({
   message,
   plainText,
+  isMine,
   onReply,
   onEdit,
   onRemove,
-  isMine,
 }: MessageActionsProps) {
   return isMine ? (
     <div className="absolute hidden group-hover:flex group-focus-within:flex -top-9 right-0 h-10 pb-2">
@@ -49,7 +50,7 @@ export function MessageActions({
             size="icon"
             aria-label="Видалити повідомлення"
             className="h-full w-7 text-red-800 hover:text-red-800 hover:bg-red-300/30 rounded-sm"
-            onClick={() => onRemove(message.id)}
+            onClick={() => void onRemove(message.id)}
           >
             <Trash className="w-5 h-5" />
           </Button>
@@ -74,4 +75,4 @@ export function MessageActions({
       </div>
     </div>
   )
-}
+})

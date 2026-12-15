@@ -1,9 +1,11 @@
+import { memo } from 'react'
+
 interface MessageReplyPreviewProps {
   ownerName: string | undefined
   content: string | undefined
 }
 
-export function MessageReplyPreview({
+export const MessageReplyPreview = memo(function MessageReplyPreview({
   ownerName,
   content,
 }: MessageReplyPreviewProps) {
@@ -18,4 +20,4 @@ export function MessageReplyPreview({
       <hr className="my-1" />
     </div>
   )
-}
+})

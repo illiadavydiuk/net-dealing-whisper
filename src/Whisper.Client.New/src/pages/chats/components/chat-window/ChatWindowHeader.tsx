@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Info, Trash } from 'lucide-react'
 import { Button } from '../../../../shared/components/button'
 import { RemoteAvatar } from '../RemoteAvatar'
@@ -10,7 +11,7 @@ interface ChatWindowHeaderProps {
   isPartnerTyping: boolean
 }
 
-export function ChatWindowHeader({
+export const ChatWindowHeader = memo(function ChatWindowHeader({
   chatDisplayName,
   avatarLink,
   onShowInfo,
@@ -70,4 +71,4 @@ export function ChatWindowHeader({
       </div>
     </header>
   )
-}
+})
