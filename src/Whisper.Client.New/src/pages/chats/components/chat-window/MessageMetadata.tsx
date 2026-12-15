@@ -1,12 +1,16 @@
+import { memo } from 'react'
 import { Check, CheckCheck, Send } from 'lucide-react'
 import { DeliveryStatus, type MessageDto } from '../../types/chat'
 
 interface MessageMetadataProps {
-  message: Pick<MessageDto, 'deliveryStatus' | 'createdAt'>
+  message: MessageDto
   isMine: boolean
 }
 
-export function MessageMetadata({ message, isMine }: MessageMetadataProps) {
+export const MessageMetadata = memo(function MessageMetadata({
+  message,
+  isMine,
+}: MessageMetadataProps) {
   return (
     <div className="flex justify-end mt-1.5">
       {(isMine && message.deliveryStatus === DeliveryStatus.Delivered && (
@@ -26,4 +30,4 @@ export function MessageMetadata({ message, isMine }: MessageMetadataProps) {
       </div>
     </div>
   )
-}
+})

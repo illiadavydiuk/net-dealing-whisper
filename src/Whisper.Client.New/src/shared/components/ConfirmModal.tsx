@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Button } from './button'
 
 interface ConfirmModalProps {
@@ -7,12 +8,12 @@ interface ConfirmModalProps {
   details: string
 }
 
-export const ConfirmModal = ({
+export const ConfirmModal = memo(function ConfirmModal({
   isOpen,
   onSelect,
   title,
   details,
-}: ConfirmModalProps) => {
+}: ConfirmModalProps) {
   if (!isOpen) return
 
   return (
@@ -54,4 +55,4 @@ export const ConfirmModal = ({
       </section>
     </div>
   )
-}
+})

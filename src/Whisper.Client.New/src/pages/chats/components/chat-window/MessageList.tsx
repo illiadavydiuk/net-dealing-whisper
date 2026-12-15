@@ -1,36 +1,27 @@
 import { memo, useEffect, useRef } from 'react'
 import { ScrollArea } from '../../../../shared/components/scroll-area'
-import type { UserDto } from '../../../../shared/types/user'
 import { MessageRow } from './MessageRow'
 import { DeliveryStatus, type MessageDto } from '../../types/chat'
+import {
+  useChatActions,
+  useChatMessages,
+  useChatSession,
+} from '../../contexts/ChatSessionContext'
+import { useChatStore } from '../../stores/useChatStore'
 
 interface MessageListProps {
-  chatId: string
-  messages: MessageDto[]
-  decryptedMessages: Record<string, string>
-  currentUserId: string | null
-  activeChatMembers?: UserDto[]
-  onMessageRead: (messageId: string) => void
-  onReply: (messageId: string) => void
   onEdit: (message: MessageDto, content: string) => void
-  onRemove: (messageId: string) => void
-  replyingMessageId: string | null
-  isPartnerTyping: boolean
 }
 
 export const MessageList = memo(function MessageList({
-  chatId,
-  messages,
-  decryptedMessages,
-  currentUserId,
-  activeChatMembers,
-  onMessageRead,
-  onReply,
   onEdit,
-  onRemove,
-  replyingMessageId,
-  isPartnerTyping,
 }: MessageListProps) {
+  const { activeChat, currentUserId, activeChatMembers, isPartnerTyping } =
+    useChatSession()
+  const { messages, decryptedMessages } = useChatMessages()
+  const { onMessageRead, onMessageRemove } = useChatActions()
+  const onReply = useChatStore((state) => state.setReplyingMessageId)
+  const chatId = activeChat?.id ?? ''
   const scrollRef = useRef<HTMLDivElement>(null)
   const readMessageIds = useRef(new Set<string>())
 
@@ -63,7 +54,7 @@ export const MessageList = memo(function MessageList({
 
   const messagesById = new Map(messages.map((message) => [message.id, message]))
   const membersById = new Map(
-    (activeChatMembers ?? []).map((member) => [member.id, member]),
+    activeChatMembers.map((member) => [member.id, member]),
   )
 
   return (
@@ -91,10 +82,9 @@ export const MessageList = memo(function MessageList({
                   parentMessageOwner?.username
                 }
                 isMine={message.senderId === currentUserId}
-                isReplying={replyingMessageId === message.id}
                 onReply={onReply}
                 onEdit={onEdit}
-                onRemove={onRemove}
+                onRemove={onMessageRemove}
               />
             )
           })}
