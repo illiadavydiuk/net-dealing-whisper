@@ -23,9 +23,9 @@ export const StatisticsCard = memo(
           <p className="text-gray-500 text-[10px] font-black uppercase tracking-[0.2em] mb-1">
             {title}
           </p>
-          <h3 className="text-4xl font-black text-[#111] tracking-tighter">
+          <h2 className="text-4xl font-black text-[#111] tracking-tighter">
             {value}
-          </h3>
+          </h2>
         </div>
       </div>
     )
