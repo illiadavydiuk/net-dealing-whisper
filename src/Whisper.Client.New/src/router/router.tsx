@@ -4,6 +4,7 @@ import LoginPage from '../pages/auth/LoginPage'
 import SignUpPage from '../pages/auth/SingUpPage'
 import ChatsPage from '../pages/chats/ChatsPage'
 import AdminPage from '../pages/admin/AdminPage'
+import NotFoundPage from '../pages/error/NotFoundPage'
 import { guestOnly, requireUser } from './authMiddleware'
 
 export const router = createBrowserRouter(
@@ -36,7 +37,7 @@ export const router = createBrowserRouter(
     },
     {
       path: '*',
-      element: <Navigate to="/auth/login" replace />,
+      element: <NotFoundPage />,
     },
   ],
   {
