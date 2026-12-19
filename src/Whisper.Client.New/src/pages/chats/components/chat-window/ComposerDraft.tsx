@@ -172,10 +172,9 @@ export const ComposerDraft = memo(
           !event.currentTarget.value.trim()
         ) {
           const messageList = document.querySelector('[data-chat-message-list]')
-          const rows =
-            messageList?.querySelectorAll<HTMLElement>(
-              '[data-chat-message-row]',
-            )
+          const rows = messageList?.querySelectorAll<HTMLElement>(
+            '[data-chat-message-row]',
+          )
           const lastMessage = rows?.item(rows.length - 1)
 
           if (lastMessage) {
