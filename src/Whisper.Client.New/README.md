@@ -74,23 +74,41 @@ HTTP-виклики зібрані в `src/shared/api/agent.ts`. Axios дода�
 
 ### Початковий стан проєкту (багато компонентів мали понад 500 стрічок коду):
 
-![alt text](docs/schemas/3.png)
+![alt text](docs/schemas/data-flow-before-refactor.png)
 
 ### Початковий рефакторинг:
 
-![alt text](./docs/schemas/1.png)
+![alt text](./docs/schemas/data-flow-during-refactor.png)
 
 ### Після рефакторингу:
 
-![alt text](./docs/schemas/2.png)
+![alt text](./docs/schemas/data-flow-after-refactor.png)
 
 ## Потік даних і керування станом
 
 Серверні дані кешуються в TanStack Query. Клієнтський стан вибраного чату, редагування та відповіді зберігається в Zustand. Контексти чатів розділені за призначенням, щоб передавати дані й дії лише відповідним частинам інтерфейсу.
 
-## Результат перевірки axe
+## Результати перевірки axe
 
-![alt text](docs/schemas/4.png)
+### /auth/signup
+
+![alt text](docs/axe-scans/auth-signup-page.png)
+
+### /auth/login
+
+![alt text](docs/axe-scans/auth-login-page.png)
+
+### /chats
+
+![alt text](docs/axe-scans/chats-page.png)
+
+### /admin
+
+![alt text](docs/axe-scans/admin-page.png)
+
+### /not-found
+
+![alt text](docs/axe-scans/not-found-page.png)
 
 ## React Profiler
 
@@ -98,17 +116,18 @@ HTTP-виклики зібрані в `src/shared/api/agent.ts`. Axios дода�
 
 ### До:
 
-![alt text](docs/schemas/5.png)
+![alt text](docs/profiler/chats-page-before-refactor.png)
 
 ### Після:
 
-![alt text](docs/schemas/6.png)
+![alt text](docs/profiler/chats-page-after-refactor.png)
 
 ## Використаний патерн проєктування
 
 У чатах застосовано **Container/Presentational**: `ChatsPageContainer` координує завантаження даних, підписку на реальний час і дії з повідомленнями, а `ChatSidebar` і `ChatWindow` зосереджені на відображенні та взаємодії з користувачем. Дані й обробники передаються через окремі контексти, а стан інтерфейсу - через Zustand.
 
 Використання декількох контекст-провайдерів (`ChatActionsContext`, `ChatMessagesContext`, `ChatSessionContext`, `ChatSidebarContext`) є стратегічним рішенням з кількох причин:
+
 - **Усунення "prop drilling"**: дані та функції (наприклад, надсилання повідомлення чи список учасників) доступні глибоко вкладеним компонентам (Message, MessageComposer) без необхідності передавати їх через усі проміжні рівні.
 - **Логічне розділення відповідальності**: кожен контекст відповідає за свій тип даних. Це спрощує розуміння коду та полегшує тестування окремих частин інтерфейсу.
 - **Оптимізація рендерингу**: поділ на вузькоспрямовані контексти гарантує, що компоненти, які використовують лише дії (`ChatActionsContext`), не будуть перерендеритися при оновленні списку повідомлень у `ChatMessagesContext`.

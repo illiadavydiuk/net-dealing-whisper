@@ -26,9 +26,9 @@ export const RegistrationsChart = memo(({ stats }: RegistrationsChartProps) => {
           <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 mb-1">
             Analytics
           </p>
-          <h4 className="text-xl font-black text-[#111] tracking-tight">
+          <h2 className="text-xl font-black text-[#111] tracking-tight">
             Registrations
-          </h4>
+          </h2>
         </div>
         <TrendingUp className="w-5 h-5 text-[#348F96] opacity-20" />
       </div>
