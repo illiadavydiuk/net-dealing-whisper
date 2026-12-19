@@ -90,9 +90,25 @@ HTTP-виклики зібрані в `src/shared/api/agent.ts`. Axios дода�
 
 ## Результати перевірки axe
 
+### /auth/signup
+
+![alt text](docs/axe-scans/auth-signup-page.png)
+
+### /auth/login
+
+![alt text](docs/axe-scans/auth-login-page.png)
+
 ### /chats
 
 ![alt text](docs/axe-scans/chats-page.png)
+
+### /admin
+
+![alt text](docs/axe-scans/admin-page.png)
+
+### /not-found
+
+![alt text](docs/axe-scans/not-found-page.png)
 
 ## React Profiler
 
