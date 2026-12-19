@@ -25,6 +25,7 @@ export const UserSearch = memo(function UserSearch({
   const [submittedSearch, setSubmittedSearch] = useState('')
   const [isCreating, setIsCreating] = useState(false)
   const searchInputRef = useRef<HTMLInputElement>(null)
+  const searchContainerRef = useRef<HTMLElement>(null)
   const userSearchQuery = useQuery({
     queryKey: queryKeys.users.search(submittedSearch),
     queryFn: async ({ signal }) =>
@@ -38,6 +39,27 @@ export const UserSearch = memo(function UserSearch({
       console.error('User search error:', userSearchQuery.error)
     }
   }, [userSearchQuery.error, userSearchQuery.isError])
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        searchContainerRef.current &&
+        event.target instanceof Node &&
+        !searchContainerRef.current.contains(event.target)
+      ) {
+        setSubmittedSearch('')
+        if (searchInputRef.current) searchInputRef.current.value = ''
+      }
+    }
+
+    if (submittedSearch) {
+      document.addEventListener('mousedown', handleClickOutside)
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [submittedSearch])
 
   const handleSearch = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') {
@@ -64,7 +86,11 @@ export const UserSearch = memo(function UserSearch({
   const searchResults = userSearchQuery.data ?? []
 
   return (
-    <search aria-label="Пошук користувачів" className="p-4 relative z-40">
+    <search
+      aria-label="Пошук користувачів"
+      className="p-4 relative z-40"
+      ref={searchContainerRef}
+    >
       <div className="relative group">
         <SearchStatusIcon isSearching={userSearchQuery.isFetching} />
         <label className="sr-only" htmlFor="user-search">
