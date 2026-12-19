@@ -74,23 +74,25 @@ HTTP-виклики зібрані в `src/shared/api/agent.ts`. Axios дода�
 
 ### Початковий стан проєкту (багато компонентів мали понад 500 стрічок коду):
 
-![alt text](docs/schemas/3.png)
+![alt text](docs/schemas/data-flow-before-refactor.png)
 
 ### Початковий рефакторинг:
 
-![alt text](./docs/schemas/1.png)
+![alt text](./docs/schemas/data-flow-during-refactor.png)
 
 ### Після рефакторингу:
 
-![alt text](./docs/schemas/2.png)
+![alt text](./docs/schemas/data-flow-after-refactor.png)
 
 ## Потік даних і керування станом
 
 Серверні дані кешуються в TanStack Query. Клієнтський стан вибраного чату, редагування та відповіді зберігається в Zustand. Контексти чатів розділені за призначенням, щоб передавати дані й дії лише відповідним частинам інтерфейсу.
 
-## Результат перевірки axe
+## Результати перевірки axe
 
-![alt text](docs/schemas/4.png)
+### /chats
+
+![alt text](docs/axe-scans/chats-page.png)
 
 ## React Profiler
 
@@ -98,11 +100,11 @@ HTTP-виклики зібрані в `src/shared/api/agent.ts`. Axios дода�
 
 ### До:
 
-![alt text](docs/schemas/5.png)
+![alt text](docs/profiler/chats-page-before-refactor.png)
 
 ### Після:
 
-![alt text](docs/schemas/6.png)
+![alt text](docs/profiler/chats-page-after-refactor.png)
 
 ## Використаний патерн проєктування
 
