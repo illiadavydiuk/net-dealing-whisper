@@ -1,7 +1,5 @@
 import { Link } from 'react-router-dom'
 import { FileQuestion } from 'lucide-react'
-import { buttonVariants } from '../../shared/components/button-variants'
-import { cn } from '../../shared/utils/utils'
 
 const NotFoundPage = () => {
   return (
@@ -27,21 +25,10 @@ const NotFoundPage = () => {
         <div className="pt-4">
           <Link
             to="/"
-            className={cn(
-              buttonVariants({ variant: 'default' }),
-              'w-full bg-[#348F96] hover:bg-[#2a757a] text-white font-bold py-6 rounded-2xl transition-all shadow-lg shadow-[#348F96]/20',
-            )}
+            className="flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-linear-[135deg] from-[#64B59D] via-[#348F96] to-[#2D6BA3] py-4 font-black uppercase tracking-widest text-white shadow-lg shadow-blue-200/20 transition-all hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2D6BA3] focus-visible:ring-offset-2"
           >
             Back to home
           </Link>
-        </div>
-
-        <div className="flex items-center justify-center gap-2 pt-2">
-          <div className="h-[1px] w-8 bg-gray-300 opacity-20" />
-          <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-500">
-            Whisper Protocol
-          </span>
-          <div className="h-[1px] w-8 bg-gray-300 opacity-20" />
         </div>
       </div>
     </main>
